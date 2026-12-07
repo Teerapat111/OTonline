@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <!-- กำหนดชุดอักขระเป็น UTF-8 เพื่อรองรับภาษาไทยสมบูรณ์ -->
+  <meta charset="UTF-8">
+  <!-- ตั้งค่า Viewport ให้รองรับหน้าจอมือถือและแท็บเล็ต -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- ชื่อแท็บของหน้าเว็บ -->
+  <title>ระบบขออนุมัติ OT & พิมพ์ใบฟอร์ม OTPAPER</title>
+  <!-- โหลดไอคอนโลโก้เว็บ (Favicon) -->
+  <link rel="icon" type="image/png" href="logo.png">
+  <!-- โหลดฟอนต์ Noto Sans Thai และ Inter จาก Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- โหลดไลบรารี Chart.js สำหรับวาดกราฟสถิติ -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- เชื่อมโยงไฟล์สไตล์ CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- คอนเทนเนอร์หลักของแอปพลิเคชัน จัดกึ่งกลางหน้าจอ (ซ่อนตอนสั่งพิมพ์) -->
+  <div class="app-container no-print">
+    
+    <!-- ส่วนหัวของเว็บไซต์ -->
+    <header class="app-header">
+      <h1>ระบบขออนุมัติ OT & พิมพ์ใบฟอร์ม</h1>
+      <p>คำนวณเวลา สรุปข้อความ พิมพ์ลงแบบฟอร์ม OTPAPER.jpg และบันทึกประวัติ (Local Storage)</p>
+    </header>
+
+    <!-- ส่วนที่ 1: ฟอร์มกรอกข้อมูลขออนุมัติ -->
+    <section class="panel">
+      <div class="section-title-bar">
+        <h2>📝 กรอกข้อมูลขออนุมัติ</h2>
+        <!-- ปุ่มรีเซ็ตฟอร์มทั้งหมด -->
+        <button type="button" id="resetFormBtn" class="btn btn-warning btn-sm">🔄 รีเซ็ตข้อมูลฟอร์ม</button>
+      </div>
+      <br>
+
+      <!-- แถวข้อมูลทั่วไป 3 คอลัมน์ (วันที่ปฏิบัติงาน, ชื่อโครงการ, สถานที่ปฏิบัติงาน) -->
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label>📅 วันที่ปฏิบัติงาน</label>
+          <input type="date" id="workDate" class="mac-input">
+          <!-- ตัวเลือกติ๊กใช้วันที่ปัจจุบันอัตโนมัติ -->
+          <label class="inline-check-label">
+            <input type="checkbox" id="useTodayDateCheck">
+            <span>ติ๊กใช้วันนี้ (อัปเดตวันที่อัตโนมัติ)</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label>🏗️ ชื่อโครงการ (พิมพ์เอง)</label>
+          <input type="text" id="projectName" class="mac-input" placeholder="พิมพ์ชื่อโครงการ..." value="OS LV">
+        </div>
+        <div class="form-group">
+          <label>📍 สถานที่ปฏิบัติงาน</label>
+          <input type="text" id="locationName" class="mac-input" value="AOT (เช้า)">
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- ส่วนเลือกตำแหน่ง (Checkbox ให้ติ๊กเลือกได้) -->
+      <div class="form-group">
+        <label>💼 ตำแหน่ง (ติ๊กเลือกได้)</label>
+        <div class="option-row">
+          <label class="option-chip">
+            <input type="checkbox" name="positionOption" class="position-check" value="Project Engineer">
+            <span>Project Engineer</span>
+          </label>
+          <label class="option-chip">
+            <input type="checkbox" name="positionOption" class="position-check" value="Ass.Engineer">
+            <span>Ass.Engineer</span>
+          </label>
+          <label class="option-chip">
+            <input type="checkbox" name="positionOption" class="position-check" value="Technician">
+            <span>Technician</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- ส่วนเลือกหัวหน้างาน (Checkbox ให้ติ๊กเลือกได้) -->
+      <div class="form-group">
+        <label>👔 หัวหน้างาน (ติ๊กเลือกได้)</label>
+        <div class="option-row">
+          <label class="option-chip">
+            <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นายอภินันท์ พงศ์มณี">
+            <span>นายอภินันท์ พงศ์มณี</span>
+          </label>
+          <label class="option-chip">
+            <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นายอานันท์ อาริยะธนิตกุล">
+            <span>นายอานันท์ อาริยะธนิตกุล</span>
+          </label>
+          <label class="option-chip">
+            <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นายอะดิสรณ์ แสงกระจ่าง">
+            <span>นายอะดิสรณ์ แสงกระจ่าง</span>
+          </label>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- ส่วนเวลาเริ่มงาน และเวลาเลิกงาน (คำนวณเวลาเลิกงานอัตโนมัตินับจากเวลาเริ่มงาน 9 ชม. หรือ 8 ชม. เมื่อกดไม่พัก) -->
+      <div class="form-grid time-grid">
+        <div class="form-group">
+          <label>🕑 เวลาเริ่มงาน</label>
+          <input type="time" id="startTime" class="mac-input" value="05:00" step="60">
+          <!-- ปุ่มติ๊กเลือกเวลาเริ่มงาน: 05:00, 06:00, 07:00, 08:00 -->
+          <div class="quick-time-group" data-target="startTime">
+            <button type="button" class="quick-time-btn" data-time="05:00">05:00</button>
+            <button type="button" class="quick-time-btn" data-time="06:00">06:00</button>
+            <button type="button" class="quick-time-btn" data-time="07:00">07:00</button>
+            <button type="button" class="quick-time-btn" data-time="08:00">08:00</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>🕔 เวลาเลิกงาน (ตั้งอัตโนมัติ +9 ชม. หรือ +8 ชม. เมื่อไม่พัก)</label>
+          <input type="time" id="endTime" class="mac-input" value="14:00" step="60">
+          <!-- ปุ่มติ๊กเลือกเวลาเลิกงาน -->
+          <div class="quick-time-group" data-target="endTime">
+            <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
+            <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
+            <button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
+            <button type="button" class="quick-time-btn" data-time="20:00">20:00</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ส่วนเวลาเริ่มปฏิบัติงานล่วงเวลา และเวลาสิ้นสุดการปฏิบัติงานล่วงเวลา พร้อมตัวเลือกติ๊กเวลา -->
+      <div class="form-grid time-grid">
+        <div class="form-group">
+          <label>⏱️ เวลาเริ่มปฏิบัติงานล่วงเวลา</label>
+          <input type="time" id="otStartTime" class="mac-input" value="14:00" step="60">
+          <!-- ปุ่มติ๊กเลือกเวลาเริ่ม OT -->
+          <div class="quick-time-group" data-target="otStartTime">
+            <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
+            <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
+            <button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>🛑 เวลาสิ้นสุดการปฏิบัติงานล่วงเวลา</label>
+          <input type="time" id="otEndTime" class="mac-input" value="19:00" step="60">
+          <!-- ปุ่มติ๊กเลือกเวลาสิ้นสุด OT -->
+          <div class="quick-time-group" data-target="otEndTime">
+            <button type="button" class="quick-time-btn" data-time="18:30">18:30</button>
+            <button type="button" class="quick-time-btn" data-time="19:00">19:00</button>
+            <button type="button" class="quick-time-btn" data-time="20:00">20:00</button>
+            <button type="button" class="quick-time-btn" data-time="21:00">21:00</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- หัวข้อ "ไม่พักเบรก": ปกติทำงาน 9 ชม. (รวมพัก 1 ชม.) ถ้าติ๊กจะเปลี่ยนเป็นทำงาน 8 ชม. -->
+      <div class="form-group">
+        <label class="option-chip no-break-chip">
+          <input type="checkbox" id="noBreakCheck">
+          <span>🚫 ไม่พักเบรก (เปลี่ยนเกณฑ์ชั่วโมงทำงานปกติจาก 9 ชม. เป็น 8 ชม.)</span>
+        </label>
+      </div>
+
+      <!-- กล่องแสดงผลสรุปเวลาและชั่วโมง OT -->
+      <div id="timeSummaryBox" class="time-summary-card"></div>
+
+      <hr class="divider">
+
+      <!-- ส่วนรายละเอียดงาน -->
+      <div class="form-group">
+        <div class="section-title-bar">
+          <label>📝 รายละเอียดงาน (ใช้ทั้งสรุปข้อความและพิมพ์ลงใบ OTPAPER.jpg)</label>
+          <div class="task-action-btns">
+            <button type="button" id="refreshTaskBtn" class="btn btn-secondary btn-sm" title="รีเฟรชรายละเอียดงาน">🔄 รีเฟรช</button>
+            <button type="button" id="addTaskBtn" class="btn btn-secondary btn-sm">+ เพิ่มเนื้อหางาน</button>
+          </div>
+        </div>
+        <!-- พื้นที่แสดงรายการช่องกรอกงาน -->
+        <div id="taskList" class="task-list-container"></div>
+      </div>
+
+      <!-- ช่องกรอกปัญหาและอุปสรรค -->
+      <div class="form-group">
+        <label>‼️ ปัญหาและอุปสรรค</label>
+        <input type="text" id="obstacleText" class="mac-input" value="-">
+      </div>
+
+      <hr class="divider">
+
+      <!-- ส่วนเลือกรายชื่อพนักงาน (ติ๊กชื่อที่ต้องการนำมาลงใบฟอร์มและใช้เป็นผู้ขออนุมัติ) -->
+      <div class="form-group">
+        <div class="section-title-bar">
+          <label>👷‍♂️ เลือกชื่อ-นามสกุลผู้ปฏิบัติงาน (ติ๊กชื่อที่ต้องการนำมาลงใบฟอร์ม)</label>
+          <div class="task-action-btns">
+            <button type="button" id="refreshStaffBtn" class="btn btn-secondary btn-sm" title="รีเฟรชรายชื่อพนักงาน">🔄 รีเฟรช</button>
+            <button type="button" id="addNewStaffBtn" class="btn btn-secondary btn-sm">+ เพิ่มชื่อพนักงานใหม่</button>
+          </div>
+        </div>
+        <!-- พื้นที่แสดงรายชื่อพนักงานรูปแบบ Checkbox -->
+        <div id="staffCheckboxContainer" class="staff-grid"></div>
+      </div>
+
+      <!-- ปุ่มกดหลัก: สรุปข้อความ, บันทึกประวัติใหม่, พิมพ์ใบ OTPAPER, และปุ่มยกเลิกการแก้ไข -->
+      <div class="action-buttons">
+        <button type="button" id="generateTextBtn" class="btn btn-primary">⚡ สรุปข้อความ</button>
+        <button type="button" id="saveRecordBtn" class="btn btn-success">💾 บันทึกประวัติลงเครื่อง</button>
+        <button type="button" id="printOtPaperBtn" class="btn btn-accent">🖨️ พิมพ์ใบขออนุมัติ OT (OTPAPER)</button>
+        <button type="button" id="cancelEditBtn" class="btn btn-secondary" style="display: none;">❌ ยกเลิกการแก้ไข</button>
+      </div>
+    </section>
+
+    <!-- ส่วนที่ 2: แสดงข้อความสรุปพร้อมปุ่มคัดลอก -->
+    <section class="panel">
+      <h2>📋 สรุปข้อความสำหรับส่งอนุมัติ</h2>
+      <textarea id="outputResult" class="mac-textarea" readonly placeholder="กดปุ่ม 'สรุปข้อความ' เพื่อสร้างข้อความขออนุมัติ..."></textarea>
+      <div class="copy-bar">
+        <button type="button" id="copyTextBtn" class="btn btn-accent">📋 คัดลอกข้อความ (Copy)</button>
+      </div>
+    </section>
+
+    <!-- ส่วนที่ 3: สถิติและกราฟสรุปรายปี -->
+    <section class="panel">
+      <h2>📊 สรุปสถิติโอที (OT Summary & Analytics)</h2>
+      
+      <div class="stats-bar">
+        <div class="stat-card">
+          <span>📅 เลือกเดือนที่ต้องการดู:</span>
+          <input type="month" id="filterMonth" class="mac-input">
+        </div>
+        <div class="stat-card highlight">
+          <span>⏱️ OT รวมเดือนนี้:</span>
+          <strong id="monthlyOtTotal">0 ชั่วโมง 0 นาที</strong>
+        </div>
+      </div>
+
+      <div class="chart-wrapper">
+        <h3>📈 กราฟสรุปชั่วโมง OT รายเดือนตลอดทั้งปี</h3>
+        <canvas id="yearlyOtChart"></canvas>
+      </div>
+    </section>
+
+    <!-- ส่วนที่ 4: แสดงประวัติย้อนหลัง -->
+    <section class="panel">
+      <div class="section-title-bar">
+        <h2>📜 ประวัติบันทึกการทำ OT ย้อนหลัง</h2>
+      </div>
+      <div id="historyListContainer" class="history-list"></div>
+    </section>
+  </div>
+
+  <!-- พื้นที่ Template ใบขออนุมัติ OT สำหรับพิมพ์ทับไฟล์ OTPAPER.jpg -->
+  <div id="printArea" class="print-only"></div>
+
+  <!-- เชื่อมโยงไฟล์สคริปต์หลัก -->
+  <script src="script.js"></script>
+</body>
+</html>
