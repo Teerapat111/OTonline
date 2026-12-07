@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- กำหนดภาษาหลักของเอกสารเป็นภาษาไทย -->
 <html lang="th">
 <head>
   <!-- กำหนดชุดอักขระเป็น UTF-8 เพื่อรองรับภาษาไทยสมบูรณ์ -->
@@ -18,9 +19,9 @@
 </head>
 <body>
 
-  <!-- คอนเทนเนอร์หลักของแอปพลิเคชัน จัดกึ่งกลางหน้าจอ (ซ่อนตอนสั่งพิมพ์) -->
+  <!-- คอนเทนเนอร์หลักของแอปพลิเคชัน จัดกึ่งกลางหน้าจอ (ซ่อนตอนสั่งพิมพ์ด้วยคลาส no-print) -->
   <div class="app-container no-print">
-    
+
     <!-- ส่วนหัวของเว็บไซต์ -->
     <header class="app-header">
       <h1>ระบบขออนุมัติ OT & พิมพ์ใบฟอร์ม</h1>
@@ -29,17 +30,21 @@
 
     <!-- ส่วนที่ 1: ฟอร์มกรอกข้อมูลขออนุมัติ -->
     <section class="panel">
+      <!-- แถบหัวข้อฟอร์มและปุ่มรีเซ็ตข้อมูล -->
       <div class="section-title-bar">
         <h2>📝 กรอกข้อมูลขออนุมัติ</h2>
-        <!-- ปุ่มรีเซ็ตฟอร์มทั้งหมด -->
+        <!-- ปุ่มรีเซ็ตค่าในฟอร์มทั้งหมด -->
         <button type="button" id="resetFormBtn" class="btn btn-warning btn-sm">🔄 รีเซ็ตข้อมูลฟอร์ม</button>
       </div>
+      <!-- เว้นระยะห่างด้านล่างหัวข้อ -->
       <br>
 
       <!-- แถวข้อมูลทั่วไป 3 คอลัมน์ (วันที่ปฏิบัติงาน, ชื่อโครงการ, สถานที่ปฏิบัติงาน) -->
       <div class="form-grid-3">
+        <!-- คอลัมน์วันที่ปฏิบัติงาน -->
         <div class="form-group">
           <label>📅 วันที่ปฏิบัติงาน</label>
+          <!-- ช่องเลือกวันที่ปฏิบัติงาน -->
           <input type="date" id="workDate" class="mac-input">
           <!-- ตัวเลือกติ๊กใช้วันที่ปัจจุบันอัตโนมัติ -->
           <label class="inline-check-label">
@@ -47,30 +52,38 @@
             <span>ติ๊กใช้วันนี้ (อัปเดตวันที่อัตโนมัติ)</span>
           </label>
         </div>
+        <!-- คอลัมน์ชื่อโครงการ -->
         <div class="form-group">
           <label>🏗️ ชื่อโครงการ (พิมพ์เอง)</label>
+          <!-- ช่องกรอกชื่อโครงการ -->
           <input type="text" id="projectName" class="mac-input" placeholder="พิมพ์ชื่อโครงการ..." value="OS LV">
         </div>
+        <!-- คอลัมน์สถานที่ปฏิบัติงาน -->
         <div class="form-group">
           <label>📍 สถานที่ปฏิบัติงาน</label>
+          <!-- ช่องกรอกสถานที่ปฏิบัติงาน -->
           <input type="text" id="locationName" class="mac-input" value="AOT (เช้า)">
         </div>
       </div>
 
+      <!-- เส้นคั่นแบ่งหมวดหมู่ -->
       <hr class="divider">
 
       <!-- ส่วนเลือกตำแหน่ง (Checkbox ให้ติ๊กเลือกได้) -->
       <div class="form-group">
         <label>💼 ตำแหน่ง (ติ๊กเลือกได้)</label>
         <div class="option-row">
+          <!-- ตัวเลือกตำแหน่ง Project Engineer -->
           <label class="option-chip">
             <input type="checkbox" name="positionOption" class="position-check" value="Project Engineer">
             <span>Project Engineer</span>
           </label>
+          <!-- ตัวเลือกตำแหน่ง Ass.Engineer -->
           <label class="option-chip">
             <input type="checkbox" name="positionOption" class="position-check" value="Ass.Engineer">
             <span>Ass.Engineer</span>
           </label>
+          <!-- ตัวเลือกตำแหน่ง Technician -->
           <label class="option-chip">
             <input type="checkbox" name="positionOption" class="position-check" value="Technician">
             <span>Technician</span>
@@ -78,33 +91,44 @@
         </div>
       </div>
 
-      <!-- ส่วนเลือกหัวหน้างาน (Checkbox ให้ติ๊กเลือกได้) -->
+      <!-- ส่วนเลือกหัวหน้างาน (Checkbox ให้ติ๊กเลือกได้ รวม นาย อรรถพล เฉลิมชัย) -->
       <div class="form-group">
         <label>👔 หัวหน้างาน (ติ๊กเลือกได้)</label>
         <div class="option-row">
+          <!-- ตัวเลือกหัวหน้างานคนที่ 1 -->
           <label class="option-chip">
             <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นายอภินันท์ พงศ์มณี">
             <span>นายอภินันท์ พงศ์มณี</span>
           </label>
+          <!-- ตัวเลือกหัวหน้างานคนที่ 2 -->
           <label class="option-chip">
             <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นายอานันท์ อาริยะธนิตกุล">
             <span>นายอานันท์ อาริยะธนิตกุล</span>
           </label>
+          <!-- ตัวเลือกหัวหน้างานคนที่ 3 -->
           <label class="option-chip">
             <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นายอะดิสรณ์ แสงกระจ่าง">
             <span>นายอะดิสรณ์ แสงกระจ่าง</span>
           </label>
+          <!-- ตัวเลือกหัวหน้างานคนที่ 4 (เพิ่มใหม่) -->
+          <label class="option-chip">
+            <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นาย อรรถพล เฉลิมชัย">
+            <span>นาย อรรถพล เฉลิมชัย</span>
+          </label>
         </div>
       </div>
 
+      <!-- เส้นคั่นแบ่งหมวดหมู่ -->
       <hr class="divider">
 
-      <!-- ส่วนเวลาเริ่มงาน และเวลาเลิกงาน (คำนวณเวลาเลิกงานอัตโนมัตินับจากเวลาเริ่มงาน 9 ชม. หรือ 8 ชม. เมื่อกดไม่พัก) -->
+      <!-- ส่วนเวลาเริ่มงาน และเวลาเลิกงาน -->
       <div class="form-grid time-grid">
+        <!-- คอลัมน์เวลาเริ่มงาน -->
         <div class="form-group">
           <label>🕑 เวลาเริ่มงาน</label>
+          <!-- ช่องเลือกเวลาเริ่มงาน -->
           <input type="time" id="startTime" class="mac-input" value="05:00" step="60">
-          <!-- ปุ่มติ๊กเลือกเวลาเริ่มงาน: 05:00, 06:00, 07:00, 08:00 -->
+          <!-- ปุ่มติ๊กเลือกเวลาเริ่มงานด่วน -->
           <div class="quick-time-group" data-target="startTime">
             <button type="button" class="quick-time-btn" data-time="05:00">05:00</button>
             <button type="button" class="quick-time-btn" data-time="06:00">06:00</button>
@@ -112,10 +136,12 @@
             <button type="button" class="quick-time-btn" data-time="08:00">08:00</button>
           </div>
         </div>
+        <!-- คอลัมน์เวลาเลิกงาน -->
         <div class="form-group">
           <label>🕔 เวลาเลิกงาน (ตั้งอัตโนมัติ +9 ชม. หรือ +8 ชม. เมื่อไม่พัก)</label>
+          <!-- ช่องเลือกเวลาเลิกงาน -->
           <input type="time" id="endTime" class="mac-input" value="14:00" step="60">
-          <!-- ปุ่มติ๊กเลือกเวลาเลิกงาน -->
+          <!-- ปุ่มติ๊กเลือกเวลาเลิกงานด่วน -->
           <div class="quick-time-group" data-target="endTime">
             <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
             <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
@@ -125,22 +151,26 @@
         </div>
       </div>
 
-      <!-- ส่วนเวลาเริ่มปฏิบัติงานล่วงเวลา และเวลาสิ้นสุดการปฏิบัติงานล่วงเวลา พร้อมตัวเลือกติ๊กเวลา -->
+      <!-- ส่วนเวลาเริ่มปฏิบัติงานล่วงเวลา และเวลาสิ้นสุดการปฏิบัติงานล่วงเวลา -->
       <div class="form-grid time-grid">
+        <!-- คอลัมน์เวลาเริ่ม OT -->
         <div class="form-group">
           <label>⏱️ เวลาเริ่มปฏิบัติงานล่วงเวลา</label>
+          <!-- ช่องเลือกเวลาเริ่ม OT -->
           <input type="time" id="otStartTime" class="mac-input" value="14:00" step="60">
-          <!-- ปุ่มติ๊กเลือกเวลาเริ่ม OT -->
+          <!-- ปุ่มติ๊กเลือกเวลาเริ่ม OT ด่วน -->
           <div class="quick-time-group" data-target="otStartTime">
             <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
             <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
             <button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
           </div>
         </div>
+        <!-- คอลัมน์เวลาสิ้นสุด OT -->
         <div class="form-group">
           <label>🛑 เวลาสิ้นสุดการปฏิบัติงานล่วงเวลา</label>
+          <!-- ช่องเลือกเวลาสิ้นสุด OT -->
           <input type="time" id="otEndTime" class="mac-input" value="19:00" step="60">
-          <!-- ปุ่มติ๊กเลือกเวลาสิ้นสุด OT -->
+          <!-- ปุ่มติ๊กเลือกเวลาสิ้นสุด OT ด่วน -->
           <div class="quick-time-group" data-target="otEndTime">
             <button type="button" class="quick-time-btn" data-time="18:30">18:30</button>
             <button type="button" class="quick-time-btn" data-time="19:00">19:00</button>
@@ -150,7 +180,7 @@
         </div>
       </div>
 
-      <!-- หัวข้อ "ไม่พักเบรก": ปกติทำงาน 9 ชม. (รวมพัก 1 ชม.) ถ้าติ๊กจะเปลี่ยนเป็นทำงาน 8 ชม. -->
+      <!-- ตัวเลือกติ๊ก "ไม่พักเบรก" เพื่อเปลี่ยนเกณฑ์ชั่วโมงทำงานปกติจาก 9 ชม. เป็น 8 ชม. -->
       <div class="form-group">
         <label class="option-chip no-break-chip">
           <input type="checkbox" id="noBreakCheck">
@@ -161,18 +191,20 @@
       <!-- กล่องแสดงผลสรุปเวลาและชั่วโมง OT -->
       <div id="timeSummaryBox" class="time-summary-card"></div>
 
+      <!-- เส้นคั่นแบ่งหมวดหมู่ -->
       <hr class="divider">
 
       <!-- ส่วนรายละเอียดงาน -->
       <div class="form-group">
         <div class="section-title-bar">
           <label>📝 รายละเอียดงาน (ใช้ทั้งสรุปข้อความและพิมพ์ลงใบ OTPAPER.jpg)</label>
+          <!-- ปุ่มรีเฟรชและปุ่มเพิ่มรายการงาน -->
           <div class="task-action-btns">
             <button type="button" id="refreshTaskBtn" class="btn btn-secondary btn-sm" title="รีเฟรชรายละเอียดงาน">🔄 รีเฟรช</button>
             <button type="button" id="addTaskBtn" class="btn btn-secondary btn-sm">+ เพิ่มเนื้อหางาน</button>
           </div>
         </div>
-        <!-- พื้นที่แสดงรายการช่องกรอกงาน -->
+        <!-- คอนเทนเนอร์สำหรับเรนเดอร์ช่องกรอกรายการงาน -->
         <div id="taskList" class="task-list-container"></div>
       </div>
 
@@ -182,26 +214,32 @@
         <input type="text" id="obstacleText" class="mac-input" value="-">
       </div>
 
+      <!-- เส้นคั่นแบ่งหมวดหมู่ -->
       <hr class="divider">
 
-      <!-- ส่วนเลือกรายชื่อพนักงาน (ติ๊กชื่อที่ต้องการนำมาลงใบฟอร์มและใช้เป็นผู้ขออนุมัติ) -->
+      <!-- ส่วนเลือกรายชื่อพนักงาน -->
       <div class="form-group">
         <div class="section-title-bar">
           <label>👷‍♂️ เลือกชื่อ-นามสกุลผู้ปฏิบัติงาน (ติ๊กชื่อที่ต้องการนำมาลงใบฟอร์ม)</label>
+          <!-- ปุ่มรีเฟรชรายชื่อที่ติ๊ก และปุ่มเพิ่มชื่อพนักงานใหม่ -->
           <div class="task-action-btns">
             <button type="button" id="refreshStaffBtn" class="btn btn-secondary btn-sm" title="รีเฟรชรายชื่อพนักงาน">🔄 รีเฟรช</button>
             <button type="button" id="addNewStaffBtn" class="btn btn-secondary btn-sm">+ เพิ่มชื่อพนักงานใหม่</button>
           </div>
         </div>
-        <!-- พื้นที่แสดงรายชื่อพนักงานรูปแบบ Checkbox -->
+        <!-- คอนเทนเนอร์สำหรับเรนเดอร์รายชื่อพนักงานรูปแบบ Checkbox -->
         <div id="staffCheckboxContainer" class="staff-grid"></div>
       </div>
 
-      <!-- ปุ่มกดหลัก: สรุปข้อความ, บันทึกประวัติใหม่, พิมพ์ใบ OTPAPER, และปุ่มยกเลิกการแก้ไข -->
+      <!-- แถวปุ่มดำเนินการหลักของฟอร์ม -->
       <div class="action-buttons">
+        <!-- ปุ่มสรุปข้อความขออนุมัติ -->
         <button type="button" id="generateTextBtn" class="btn btn-primary">⚡ สรุปข้อความ</button>
+        <!-- ปุ่มบันทึกประวัติลงเครื่อง -->
         <button type="button" id="saveRecordBtn" class="btn btn-success">💾 บันทึกประวัติลงเครื่อง</button>
+        <!-- ปุ่มพิมพ์ใบขออนุมัติ OT -->
         <button type="button" id="printOtPaperBtn" class="btn btn-accent">🖨️ พิมพ์ใบขออนุมัติ OT (OTPAPER)</button>
+        <!-- ปุ่มยกเลิกโหมดแก้ไขประวัติ (แสดงเฉพาะตอนกำลังแก้ไข) -->
         <button type="button" id="cancelEditBtn" class="btn btn-secondary" style="display: none;">❌ ยกเลิกการแก้ไข</button>
       </div>
     </section>
@@ -209,7 +247,9 @@
     <!-- ส่วนที่ 2: แสดงข้อความสรุปพร้อมปุ่มคัดลอก -->
     <section class="panel">
       <h2>📋 สรุปข้อความสำหรับส่งอนุมัติ</h2>
+      <!-- ช่องแสดงข้อความสรุปแบบอ่านอย่างเดียว -->
       <textarea id="outputResult" class="mac-textarea" readonly placeholder="กดปุ่ม 'สรุปข้อความ' เพื่อสร้างข้อความขออนุมัติ..."></textarea>
+      <!-- แถบปุ่มคัดลอกข้อความ -->
       <div class="copy-bar">
         <button type="button" id="copyTextBtn" class="btn btn-accent">📋 คัดลอกข้อความ (Copy)</button>
       </div>
@@ -218,7 +258,8 @@
     <!-- ส่วนที่ 3: สถิติและกราฟสรุปรายปี -->
     <section class="panel">
       <h2>📊 สรุปสถิติโอที (OT Summary & Analytics)</h2>
-      
+
+      <!-- แถบเลือกเดือนและแสดงผลชั่วโมง OT รวมของเดือนที่เลือก -->
       <div class="stats-bar">
         <div class="stat-card">
           <span>📅 เลือกเดือนที่ต้องการดู:</span>
@@ -230,6 +271,7 @@
         </div>
       </div>
 
+      <!-- พื้นที่แสดงกราฟแท่งสรุปชั่วโมง OT รายเดือนตลอดทั้งปี -->
       <div class="chart-wrapper">
         <h3>📈 กราฟสรุปชั่วโมง OT รายเดือนตลอดทั้งปี</h3>
         <canvas id="yearlyOtChart"></canvas>
@@ -241,6 +283,7 @@
       <div class="section-title-bar">
         <h2>📜 ประวัติบันทึกการทำ OT ย้อนหลัง</h2>
       </div>
+      <!-- คอนเทนเนอร์สำหรับแสดงรายการประวัติที่บันทึกไว้ -->
       <div id="historyListContainer" class="history-list"></div>
     </section>
   </div>

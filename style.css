@@ -1,208 +1,337 @@
 /* กำหนดค่าตัวแปรสีและดีไซน์หลักแบบ Modern Glassmorphism */
 :root {
+  /* สีพื้นหลังไล่เฉดแบบพาสเทล */
   --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+  /* สีพื้นหลังการ์ดโปร่งแสง */
   --panel-bg: rgba(255, 255, 255, 0.75);
+  /* สีเส้นขอบการ์ดโปร่งแสง */
   --panel-border: rgba(255, 255, 255, 0.4);
+  /* สีตัวอักษรหลัก */
   --text-primary: #1d1d1f;
+  /* สีตัวอักษรรอง */
   --text-secondary: #6e6e73;
+  /* สีเน้นหลัก (น้ำเงิน) */
   --accent-blue: #0071e3;
+  /* สีเน้นบันทึกสำเร็จ (เขียว) */
   --accent-green: #34c759;
+  /* สีเน้นปุ่มพิเศษ/พิมพ์ (ม่วง) */
   --accent-purple: #5e5ce6;
+  /* รัศมีโค้งขนาดใหญ่ */
   --radius-lg: 18px;
+  /* รัศมีโค้งขนาดกลาง */
   --radius-md: 10px;
+  /* เงาอ่อนแบบนุ่มนวล */
   --shadow-subtle: 0 8px 32px 0 rgba(31, 38, 135, 0.08);
 }
 
-/* Reset box-sizing และ margin/padding ทุก element */
+/* รีเซ็ต box-sizing และระยะขอบ margin/padding ของทุก element */
 * {
+  /* นับรวม padding และ border ในความกว้าง/สูงทั้งหมด */
   box-sizing: border-box;
+  /* ลบ margin เริ่มต้น */
   margin: 0;
+  /* ลบ padding เริ่มต้น */
   padding: 0;
 }
 
+/* สไตล์พื้นฐานของหน้าเว็บ */
 body {
+  /* กำหนดฟอนต์ภาษาไทยและฟอนต์ระบบ */
   font-family: 'Noto Sans Thai', 'Inter', -apple-system, sans-serif;
+  /* ใช้พื้นหลังไล่เฉดตามตัวแปร */
   background: var(--bg-gradient);
+  /* ตรึงพื้นหลังให้อยู่กับที่ขณะเลื่อนหน้าจอ */
   background-attachment: fixed;
+  /* สีตัวอักษรหลัก */
   color: var(--text-primary);
+  /* ความสูงขั้นต่ำเต็มความสูงหน้าจอ */
   min-height: 100vh;
+  /* ระยะห่างขอบรอบนอก */
   padding: 20px 10px;
+  /* จัดกึ่งกลางคอนเทนเนอร์ในแนวนอน */
   display: flex;
   justify-content: center;
 }
 
+/* คอนเทนเนอร์หลักของแอป */
 .app-container {
+  /* ความกว้างเต็มพื้นที่สูงสุดไม่เกิน 900px */
   width: 100%;
   max-width: 900px;
+  /* จัดเรียงส่วนต่างๆ เป็นแนวตั้ง */
   display: flex;
   flex-direction: column;
+  /* ระยะห่างระหว่างแต่ละ section */
   gap: 20px;
 }
 
+/* ส่วนหัวเว็บไซต์ */
 .app-header {
+  /* จัดข้อความกึ่งกลาง */
   text-align: center;
+  /* ระยะห่างบน-ล่าง */
   padding: 10px 0;
 }
 
+/* หัวข้อหลัก H1 */
 .app-header h1 {
+  /* ขนาดตัวอักษร */
   font-size: 26px;
+  /* น้ำหนักตัวอักษรหนา */
   font-weight: 700;
+  /* สีตัวอักษรเข้ม */
   color: #1a1a1a;
 }
 
+/* คำอธิบายใต้หัวข้อหลัก */
 .app-header p {
+  /* ขนาดตัวอักษร */
   font-size: 14px;
+  /* สีตัวอักษรรอง */
   color: var(--text-secondary);
 }
 
+/* กล่องการ์ดแต่ละส่วน */
 .panel {
+  /* พื้นหลังโปร่งแสง */
   background: var(--panel-bg);
+  /* เอฟเฟกต์เบลอฉากหลังแบบ Glassmorphism */
   backdrop-filter: blur(16px);
+  /* รองรับ WebKit (Safari / iPhone) */
   -webkit-backdrop-filter: blur(16px);
+  /* เส้นขอบบางสีขาวโปร่ง */
   border: 1px solid var(--panel-border);
+  /* มุมโค้งขนาดใหญ่ */
   border-radius: var(--radius-lg);
+  /* ระยะห่างด้านในกล่อง */
   padding: 22px;
+  /* เงาของกล่อง */
   box-shadow: var(--shadow-subtle);
 }
 
+/* หัวข้อ H2 ภายในการ์ด */
 .panel h2 {
+  /* ขนาดตัวอักษร */
   font-size: 18px;
+  /* ไม่เว้น margin ล่างเริ่มต้น */
   margin-bottom: 0;
+  /* สีตัวอักษร */
   color: #111;
 }
 
+/* กริด 3 คอลัมน์สำหรับข้อมูลทั่วไป */
 .form-grid-3 {
+  /* แสดงผลแบบ Grid */
   display: grid;
+  /* แบ่งเป็น 3 คอลัมน์เท่ากัน */
   grid-template-columns: 1fr 1fr 1fr;
+  /* ระยะห่างระหว่างช่อง */
   gap: 14px;
+  /* ระยะห่างด้านล่าง */
   margin-bottom: 14px;
 }
 
+/* กริด 2 คอลัมน์สำหรับช่องเวลา */
 .form-grid {
+  /* แสดงผลแบบ Grid */
   display: grid;
+  /* แบ่งเป็น 2 คอลัมน์เท่ากัน */
   grid-template-columns: 1fr 1fr;
+  /* ระยะห่างระหว่างช่อง */
   gap: 14px;
+  /* ระยะห่างด้านล่าง */
   margin-bottom: 14px;
 }
 
+/* ปรับกริดเป็น 1 คอลัมน์เมื่อหน้าจอเล็กกว่าหรือเท่ากับ 768px */
 @media (max-width: 768px) {
   .form-grid-3, .form-grid {
     grid-template-columns: 1fr;
   }
 }
 
+/* กลุ่มป้ายกำกับและช่องกรอกข้อมูล */
 .form-group {
+  /* จัดเรียงป้ายกำกับและ input เป็นแนวตั้ง */
   display: flex;
   flex-direction: column;
+  /* ระยะห่างระหว่างป้ายกำกับกับ input */
   gap: 6px;
+  /* ระยะห่างด้านล่างของกลุ่ม */
   margin-bottom: 12px;
 }
 
+/* ป้ายกำกับในฟอร์ม */
 .form-group label {
+  /* ขนาดตัวอักษร */
   font-size: 13.5px;
+  /* น้ำหนักตัวอักษร */
   font-weight: 600;
+  /* สีตัวอักษรรอง */
   color: var(--text-secondary);
 }
 
+/* ช่องกรอกข้อมูลสไตล์โมเดิร์น */
 .mac-input {
+  /* ความกว้างเต็มคอลัมน์ */
   width: 100%;
+  /* ระยะห่างด้านในช่องกรอก */
   padding: 10px 14px;
+  /* ขนาดตัวอักษร */
   font-size: 14px;
+  /* เส้นขอบบาง */
   border: 1px solid rgba(0, 0, 0, 0.12);
+  /* มุมโค้งระดับกลาง */
   border-radius: var(--radius-md);
+  /* พื้นหลังสีขาวโปร่งเล็กน้อย */
   background: rgba(255, 255, 255, 0.85);
+  /* เอาเส้นโฟกัสเริ่มต้นออกก่อนแต่งเอง */
   outline: none;
+  /* ใช้ฟอนต์ตามเอกสาร */
   font-family: inherit;
+  /* แอนิเมชันเปลี่ยนสีขอบและเงา */
   transition: all 0.2s ease;
 }
 
+/* เมื่อคลิกโฟกัสที่ช่องกรอก */
 .mac-input:focus {
+  /* เปลี่ยนสีขอบเป็นสีน้ำเงินเน้นหลัก */
   border-color: var(--accent-blue);
+  /* เงาเรืองแสงรอบช่อง */
   box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.2);
+  /* พื้นหลังสีขาวทึบ */
   background: #ffffff;
 }
 
-/* สไตล์กลุ่มตัวเลือกแบบ Checkbox (ตำแหน่ง / หัวหน้างาน / ไม่พักเบรก) */
+/* แถวรวมตัวเลือกแบบปุ่มชิป */
 .option-row {
+  /* จัดเรียงแบบยืดหยุ่นและตัดขึ้นบรรทัดใหม่เมื่อพื้นที่ไม่พอ */
   display: flex;
   flex-wrap: wrap;
+  /* ระยะห่างระหว่างชิป */
   gap: 10px;
 }
 
+/* ชิปตัวเลือก Checkbox */
 .option-chip {
+  /* จัดเรียง checkbox และข้อความให้อยู่บรรทัดเดียวกัน */
   display: inline-flex !important;
   align-items: center;
+  /* ระยะห่างระหว่าง checkbox กับข้อความ */
   gap: 8px;
+  /* ระยะห่างด้านในชิป */
   padding: 8px 14px;
+  /* พื้นหลังชิป */
   background: rgba(255, 255, 255, 0.8);
+  /* เส้นขอบชิป */
   border: 1px solid rgba(0, 0, 0, 0.12);
+  /* มุมโค้ง */
   border-radius: var(--radius-md);
+  /* เปลี่ยนเคอร์เซอร์เป็นรูปมือ */
   cursor: pointer;
+  /* ขนาดตัวอักษร */
   font-size: 13.5px !important;
+  /* สีตัวอักษรหลัก */
   color: var(--text-primary) !important;
+  /* เอฟเฟกต์เปลี่ยนสี */
   transition: all 0.2s ease;
 }
 
+/* เมื่อนำเมาส์ชี้ที่ชิป */
 .option-chip:hover {
+  /* พื้นหลังขาว */
   background: #ffffff;
+  /* เปลี่ยนสีขอบเป็นสีน้ำเงิน */
   border-color: var(--accent-blue);
 }
 
+/* สไตล์พิเศษสำหรับชิป "ไม่พักเบรก" */
 .no-break-chip {
+  /* พื้นหลังโทนส้มอ่อน */
   background: rgba(255, 149, 0, 0.12);
+  /* เส้นขอบโทนส้ม */
   border-color: rgba(255, 149, 0, 0.35);
 }
 
+/* ป้ายกำกับ checkbox แบบ inline */
 .inline-check-label {
+  /* จัดให้อยู่บรรทัดเดียวกัน */
   display: inline-flex !important;
   align-items: center;
+  /* ระยะห่างระหว่างกล่องติ๊กกับข้อความ */
   gap: 6px;
+  /* ขนาดตัวอักษร */
   font-size: 12.5px !important;
+  /* สีตัวอักษรรอง */
   color: var(--text-secondary) !important;
+  /* เคอร์เซอร์รูปมือ */
   cursor: pointer;
+  /* ระยะห่างด้านบนเล็กน้อย */
   margin-top: 2px;
 }
 
-/* ปุ่มติ๊กเลือกเวลาด่วน */
+/* กลุ่มปุ่มติ๊กเลือกเวลาด่วน */
 .quick-time-group {
+  /* จัดเรียงปุ่มเวลาเป็นแถวและตัดขึ้นบรรทัดใหม่ได้ */
   display: flex;
   flex-wrap: wrap;
+  /* ระยะห่างระหว่างปุ่มเวลา */
   gap: 6px;
+  /* ระยะห่างด้านบน */
   margin-top: 4px;
 }
 
+/* ปุ่มเลือกเวลาด่วนแต่ละปุ่ม */
 .quick-time-btn {
+  /* ระยะห่างด้านในปุ่ม */
   padding: 4px 10px;
+  /* ขนาดตัวอักษร */
   font-size: 12px;
+  /* ฟอนต์ตามเอกสาร */
   font-family: inherit;
+  /* พื้นหลังสีน้ำเงินอ่อน */
   background: rgba(0, 113, 227, 0.1);
+  /* สีตัวอักษรน้ำเงิน */
   color: var(--accent-blue);
+  /* เส้นขอบสีน้ำเงินอ่อน */
   border: 1px solid rgba(0, 113, 227, 0.25);
+  /* มุมโค้งเล็กน้อย */
   border-radius: 6px;
+  /* เคอร์เซอร์รูปมือ */
   cursor: pointer;
+  /* เอฟเฟกต์เปลี่ยนสี */
   transition: all 0.15s ease;
 }
 
+/* เมื่อชี้ปุ่มเลือกเวลาด่วน */
 .quick-time-btn:hover {
+  /* พื้นหลังน้ำเงินทึบ */
   background: var(--accent-blue);
+  /* ตัวอักษรสีขาว */
   color: #ffffff;
 }
 
+/* ปรับแต่ง input ประเภทวันที่ เวลา และเดือน */
 input[type="date"],
 input[type="time"],
 input[type="month"] {
+  /* ความกว้างเต็มพื้นที่ */
   width: 100%;
   max-width: 100%;
+  /* ปิดสไตล์เริ่มต้นของเบราว์เซอร์เพื่อจัดสไตล์เอง */
   appearance: none;
   -webkit-appearance: none;
+  /* พื้นหลังขาวโปร่ง */
   background-color: rgba(255, 255, 255, 0.85);
+  /* คำนวณขนาดรวมขอบ */
   box-sizing: border-box;
 }
 
+/* ปรับขนาดตัวอักษรและระยะห่าง input บนหน้าจอมือถือ/แท็บเล็ต */
 @media (max-width: 768px) {
-  .mac-input, 
-  input[type="date"], 
-  input[type="time"], 
+  .mac-input,
+  input[type="date"],
+  input[type="time"],
   input[type="month"] {
     padding: 10px 12px;
     font-size: 15px;
@@ -213,123 +342,211 @@ input[type="month"] {
   }
 }
 
+/* เส้นแบ่งแนวนอน */
 .divider {
+  /* ลบขอบเริ่มต้น */
   border: none;
+  /* สร้างเส้นบนบางสีเทาอ่อน */
   border-top: 1px solid rgba(0, 0, 0, 0.08);
+  /* ระยะห่างบน-ล่าง */
   margin: 16px 0;
 }
 
+/* กล่องสรุปการคำนวณเวลาและชั่วโมง OT */
 .time-summary-card {
+  /* พื้นหลังสีน้ำเงินอ่อน */
   background: rgba(0, 113, 227, 0.08);
+  /* แถบเส้นหนาด้านซ้าย */
   border-left: 4px solid var(--accent-blue);
+  /* ระยะห่างด้านในกล่อง */
   padding: 12px 16px;
+  /* มุมโค้ง */
   border-radius: 8px;
+  /* ขนาดตัวอักษร */
   font-size: 14px;
+  /* ความสูงบรรทัด */
   line-height: 1.6;
 }
 
+/* แถบหัวข้อที่มีปุ่มด้านขวา */
 .section-title-bar {
+  /* จัดวางซ้าย-ขวาและจัดกึ่งกลางแนวตั้ง */
   display: flex;
   justify-content: space-between;
   align-items: center;
+  /* ตัดขึ้นบรรทัดใหม่เมื่อพื้นที่แคบ */
   flex-wrap: wrap;
+  /* ระยะห่างระหว่างหัวข้อกับปุ่ม */
   gap: 8px;
 }
 
+/* กลุ่มปุ่มจัดการรายการงานและพนักงาน */
 .task-action-btns {
+  /* จัดเรียงปุ่มแนวนอน */
   display: flex;
+  /* ระยะห่างระหว่างปุ่ม */
   gap: 6px;
 }
 
+/* แต่ละแถวของรายการรายละเอียดงาน */
 .task-item-row {
+  /* จัดเรียงเลขลำดับ ช่องกรอก และปุ่มลบแนวนอน */
   display: flex;
+  /* จัดกึ่งกลางแนวตั้ง */
+  align-items: center;
+  /* ระยะห่างระหว่างแต่ละส่วน */
   gap: 8px;
+  /* ระยะห่างด้านล่างแต่ละแถว */
   margin-bottom: 8px;
 }
 
+/* เลขลำดับหน้าช่องกรอกรายละเอียดงาน (เช่น 1., 2., 3.) */
+.task-number {
+  /* ความกว้างขั้นต่ำให้เลขลำดับตรงแนวกัน */
+  min-width: 24px;
+  /* ตัวหนา */
+  font-weight: 700;
+  /* ขนาดตัวอักษร */
+  font-size: 14px;
+  /* สีตัวเลข */
+  color: var(--text-primary);
+  /* จัดชิดขวาให้จุดทศนิยมตรงกัน */
+  text-align: right;
+}
+
+/* กริดแสดงรายชื่อพนักงานแบบ Checkbox */
 .staff-grid {
+  /* แสดงผลแบบ Grid */
   display: grid;
+  /* ปรับจำนวนคอลัมน์อัตโนมัติตามความกว้างหน้าจอ */
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* ระยะห่างระหว่างรายการชื่อ */
   gap: 8px;
+  /* จำกัดความสูงสูงสุดและให้เลื่อนภายในได้ */
   max-height: 220px;
   overflow-y: auto;
+  /* ระยะห่างด้านในกรอบรายชื่อ */
   padding: 8px;
+  /* พื้นหลังโปร่งแสง */
   background: rgba(255, 255, 255, 0.5);
+  /* มุมโค้ง */
   border-radius: var(--radius-md);
+  /* เส้นขอบบาง */
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
+/* รายการชื่อพนักงานแต่ละคน */
 .staff-checkbox-item {
+  /* จัดกล่องติ๊กและชื่อให้อยู่บรรทัดเดียวกัน */
   display: flex;
   align-items: center;
+  /* ระยะห่างระหว่างกล่องติ๊กกับชื่อ */
   gap: 8px;
+  /* ขนาดตัวอักษร */
   font-size: 13.5px;
+  /* เคอร์เซอร์รูปมือ */
   cursor: pointer;
+  /* ระยะห่างด้านในแต่ละชื่อ */
   padding: 6px 8px;
+  /* มุมโค้ง */
   border-radius: 6px;
 }
 
+/* เมื่อนำเมาส์ชี้ที่ชื่อพนักงาน */
 .staff-checkbox-item:hover {
+  /* พื้นหลังขาวโปร่ง */
   background: rgba(255, 255, 255, 0.8);
 }
 
+/* ปุ่มกดทั่วไป */
 .btn {
+  /* ลบขอบปุ่มเริ่มต้น */
   border: none;
+  /* ระยะห่างด้านในปุ่ม */
   padding: 10px 18px;
+  /* ขนาดตัวอักษร */
   font-size: 14px;
+  /* น้ำหนักตัวอักษร */
   font-weight: 600;
+  /* มุมโค้ง */
   border-radius: var(--radius-md);
+  /* เคอร์เซอร์รูปมือ */
   cursor: pointer;
+  /* เอฟเฟกต์เปลี่ยนสี */
   transition: all 0.2s;
+  /* ฟอนต์ตามเอกสาร */
   font-family: inherit;
 }
 
+/* ปุ่มขนาดเล็ก */
 .btn-sm {
   padding: 5px 12px;
   font-size: 12.5px;
 }
 
+/* ปุ่มสีน้ำเงินหลัก */
 .btn-primary { background: var(--accent-blue); color: #fff; }
 .btn-primary:hover { background: #005bb5; }
 
+/* ปุ่มสีเขียวบันทึก */
 .btn-success { background: var(--accent-green); color: #fff; }
 .btn-success:hover { background: #28a745; }
 
+/* ปุ่มสีเทารอง */
 .btn-secondary { background: rgba(0, 0, 0, 0.08); color: #333; }
 .btn-secondary:hover { background: rgba(0, 0, 0, 0.15); }
 
+/* ปุ่มสีม่วงพิมพ์/คัดลอก */
 .btn-accent { background: var(--accent-purple); color: #fff; }
 .btn-accent:hover { background: #4946c8; }
 
+/* ปุ่มสีแดงลบ */
 .btn-danger { background: #ff3b30; color: #fff; padding: 4px 10px; }
+
+/* ปุ่มสีส้มเตือน/แก้ไข/รีเซ็ต */
 .btn-warning { background: #ff9500; color: #fff; }
 
+/* แถบปุ่มคำสั่งหลัก */
 .action-buttons {
+  /* จัดเรียงปุ่มเป็นแถวและตัดขึ้นบรรทัดใหม่เมื่อพื้นที่ไม่พอ */
   display: flex;
   gap: 10px;
   margin-top: 14px;
   flex-wrap: wrap;
 }
 
+/* กล่องข้อความสรุป */
 .mac-textarea {
+  /* ความกว้างเต็มพื้นที่ */
   width: 100%;
+  /* ความสูงกล่องข้อความ */
   height: 250px;
+  /* ระยะห่างด้านใน */
   padding: 14px;
+  /* ขนาดตัวอักษร */
   font-size: 13.5px;
+  /* ฟอนต์ monospace ผสมภาษาไทยเพื่อให้อักขระตรงแนว */
   font-family: monospace, 'Noto Sans Thai';
+  /* ระยะห่างระหว่างบรรทัด */
   line-height: 1.5;
+  /* เส้นขอบบาง */
   border: 1px solid rgba(0,0,0,0.1);
+  /* มุมโค้ง */
   border-radius: var(--radius-md);
+  /* พื้นหลังสีขาวนวล */
   background: #fdfdfd;
+  /* อนุญาตให้ยืด-หดเฉพาะแนวตั้ง */
   resize: vertical;
 }
 
+/* แถบปุ่มคัดลอกข้อความ */
 .copy-bar {
   margin-top: 10px;
   display: flex;
   justify-content: flex-end;
 }
 
+/* แถบสถิติรายเดือน */
 .stats-bar {
   display: flex;
   flex-wrap: wrap;
@@ -337,6 +554,7 @@ input[type="month"] {
   margin-bottom: 20px;
 }
 
+/* การ์ดสถิติแต่ละใบ */
 .stat-card {
   flex: 1;
   min-width: 200px;
@@ -346,11 +564,13 @@ input[type="month"] {
   box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
 
+/* การ์ดสถิติที่เน้นผลรวม OT เดือนนี้ */
 .stat-card.highlight {
   background: #eef6ff;
   border: 1px solid #cce5ff;
 }
 
+/* ตัวเลขผลรวมชั่วโมง OT */
 .stat-card strong {
   display: block;
   font-size: 18px;
@@ -358,26 +578,30 @@ input[type="month"] {
   margin-top: 4px;
 }
 
+/* กล่องครอบกราฟรายปี */
 .chart-wrapper {
   background: #ffffff;
   padding: 16px;
   border-radius: var(--radius-md);
   box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   position: relative;
-  height: 280px; 
+  height: 280px;
 }
 
+/* บังคับขนาด canvas กราฟให้เต็มกล่อง */
 .chart-wrapper canvas {
   width: 100% !important;
   height: 100% !important;
 }
 
+/* หัวข้อกราฟ */
 .chart-wrapper h3 {
   font-size: 14px;
   margin-bottom: 12px;
   color: var(--text-secondary);
 }
 
+/* รายการประวัติย้อนหลัง */
 .history-list {
   display: flex;
   flex-direction: column;
@@ -385,6 +609,7 @@ input[type="month"] {
   margin-top: 12px;
 }
 
+/* การ์ดประวัติแต่ละรายการ */
 .history-item {
   background: #ffffff;
   border-radius: var(--radius-md);
@@ -399,10 +624,12 @@ input[type="month"] {
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s;
 }
 
+/* เคอร์เซอร์ขณะกำลังลากรายการ */
 .history-item:active {
   cursor: grabbing;
 }
 
+/* สไตล์รายการขณะถูกลาก */
 .history-item.dragging {
   opacity: 0.4;
   transform: scale(0.98);
@@ -410,6 +637,7 @@ input[type="month"] {
   box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 }
 
+/* ส่วนซ้ายของการ์ดประวัติ */
 .history-left {
   display: flex;
   align-items: center;
@@ -417,6 +645,7 @@ input[type="month"] {
   flex: 1;
 }
 
+/* ไอคอนมือจับลากเรียงลำดับ */
 .drag-handle {
   cursor: grab;
   color: #888;
@@ -425,12 +654,14 @@ input[type="month"] {
   user-select: none;
 }
 
+/* ปุ่มเลื่อนขึ้น-ลง */
 .reorder-btns {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+/* ปุ่มลูกศรขึ้น-ลง */
 .reorder-btns button {
   background: none;
   border: none;
@@ -440,13 +671,16 @@ input[type="month"] {
   padding: 0;
 }
 
+/* สีปุ่มลูกศรเมื่อชี้ */
 .reorder-btns button:hover {
   color: var(--accent-blue);
 }
 
+/* ข้อความหัวข้อและรายละเอียดในประวัติ */
 .history-info h4 { font-size: 15px; margin-bottom: 2px; }
 .history-info p { font-size: 12.5px; color: var(--text-secondary); }
 
+/* กลุ่มปุ่มจัดการแต่ละรายการประวัติ */
 .history-actions {
   display: flex;
   gap: 6px;
@@ -462,17 +696,23 @@ input[type="month"] {
    ตั้งค่าการสั่งพิมพ์ลงใบฟอร์ม OTPAPER.jpg (ขนาด A4 210mm x 297mm)
    ========================================== */
 @media print {
+  /* ซ่อนส่วนแอปพลิเคชันปกติทั้งหมดตอนพิมพ์ */
   .no-print {
     display: none !important;
   }
 
-  body {
+  /* รีเซ็ตพื้นหลังและขอบกระดาษสำหรับหน้าพิมพ์ */
+  html, body {
     background: #ffffff !important;
     padding: 0 !important;
     margin: 0 !important;
     display: block !important;
+    width: 210mm !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
+  /* แสดงพื้นที่พิมพ์ใบฟอร์ม */
   #printArea {
     display: block !important;
     width: 210mm !important;
@@ -480,6 +720,7 @@ input[type="month"] {
     padding: 0 !important;
   }
 
+  /* แต่ละหน้ากระดาษ A4 สำหรับพนักงานแต่ละคน */
   .ot-paper-page {
     position: relative;
     width: 210mm;
@@ -493,12 +734,13 @@ input[type="month"] {
     print-color-adjust: exact;
   }
 
+  /* หน้าสุดท้ายไม่ต้องบังคับขึ้นหน้าใหม่ */
   .ot-paper-page:last-child {
     page-break-after: auto;
     break-after: auto;
   }
 
-  /* ฝังรูป OTPAPER.jpg เต็มแผ่น A4 */
+  /* รูปแบบฟอร์ม OTPAPER.jpg เต็มแผ่น A4 */
   .ot-paper-bg {
     position: absolute;
     top: 0;
@@ -509,7 +751,7 @@ input[type="month"] {
     z-index: 1;
   }
 
-  /* ข้อความที่ซ้อนทับอยู่เหนือรูปพื้นหลัง */
+  /* ข้อความที่พิมพ์ทับลงบนแบบฟอร์ม */
   .ot-field {
     position: absolute;
     z-index: 2;
@@ -520,29 +762,21 @@ input[type="month"] {
     white-space: nowrap;
   }
 
-  /* 1. ชื่อ-นามสกุล */
+  /* ตำแหน่งช่องข้อมูลส่วนที่ 1 */
   .field-staff-name { top: 46.6mm; left: 40mm; width: 65mm; }
-  /* 1. ตำแหน่ง */
   .field-position { top: 46.6mm; left: 124mm; width: 70mm; }
-  /* 1. หัวหน้างาน */
   .field-supervisor { top: 56.8mm; left: 40mm; width: 65mm; }
-  /* 1. วันที่ปฏิบัติงาน */
   .field-work-date { top: 56.8mm; left: 134mm; width: 60mm; }
 
-  /* 2. ชื่อโครงการ */
+  /* ตำแหน่งช่องข้อมูลส่วนที่ 2 */
   .field-project { top: 77.3mm; left: 50mm; width: 155mm; }
-  /* 2. เวลาเริ่มงาน */
   .field-start-time { top: 87.5mm; left: 50mm; width: 60mm; }
-  /* 2. เวลาเลิกงาน */
   .field-end-time { top: 87.5mm; left: 135mm; width: 65mm; }
-  /* 2. เวลาเริ่มปฏิบัติงานล่วงเวลา */
   .field-ot-start { top: 98mm; left: 65mm; width: 42mm; }
-  /* 2. เวลาสิ้นสุดการปฏิบัติงานล่วงเวลา */
   .field-ot-end { top: 98mm; left: 161mm; width: 40mm; }
-  /* 2. รวมระยะเวลา */
   .field-total-duration { top: 108.2mm; left: 65mm; width: 150mm; }
 
-  /* 2. รายละเอียดงาน/เหตุผลที่ขอปฏิบัติงานล่วงเวลา (เรียงตรงแนวซ้ายและตรงเส้นประทีละบรรทัด) */
+  /* สไตล์ข้อความรายละเอียดงานแต่ละบรรทัด */
   .field-task-line {
     left: 91mm;
     width: 108mm;
@@ -553,22 +787,23 @@ input[type="month"] {
     text-overflow: ellipsis;
   }
 
+  /* พิกัดแต่ละบรรทัดของรายละเอียดงาน */
   .task-line-0 { top: 119mm; }
-  .task-line-1 { top: 129mm;left: 20mm; }
-  .task-line-2 { top: 129.5mm;left: 99mm; }
-  .task-line-3 { top: 139.5mm;left: 20mm; }
-  .task-line-4 { top: 139.5mm;left: 99mm; }
+  .task-line-1 { top: 129mm; left: 20mm; }
+  .task-line-2 { top: 129.5mm; left: 99mm; }
+  .task-line-3 { top: 139.5mm; left: 20mm; }
+  .task-line-4 { top: 139.5mm; left: 99mm; }
 
-  /* 3. ผู้ขออนุมัติ (ดึงชื่อผู้ปฏิบัติงานที่ติ๊กเลือกมาลงพร้อมวัน/เดือน/ปี) */
+  /* ลายเซ็นผู้ขออนุมัติและวันที่ */
   .field-requester-sign {
     top: 202.5mm;
-    left: 33mm;
+    left: 37mm;
     width: 55mm;
     text-align: center;
     font-size: 11pt;
   }
 
-  /* 3. วัน/เดือน/ปี ผู้ขออนุมัติ (ตัวเลขชิดกันปกติ ปรับระยะห่างรอบเครื่องหมาย "/" ที่ .date-slash) */
+  /* วัน/เดือน/ปี ผู้ขออนุมัติ */
   .field-requester-date {
     top: 227mm;
     left: 43.3mm;
@@ -578,13 +813,14 @@ input[type="month"] {
     letter-spacing: normal;
   }
 
-  /* ปรับระยะห่างรอบเครื่องหมาย "/" ของ วัน/เดือน/ปี */
+  /* ระยะห่างรอบเครื่องหมาย "/" */
   .field-requester-date .date-slash {
     display: inline-block;
-    margin-left: 2.4mm;   /* ระยะห่างก่อนหน้า "/" */
-    margin-right: 2.6mm;  /* ระยะห่างหลัง "/" */
+    margin-left: 2.4mm;
+    margin-right: 2.6mm;
   }
 
+  /* ขนาดกระดาษและระยะขอบตอนพิมพ์ */
   @page {
     size: A4 portrait;
     margin: 0mm;

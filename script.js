@@ -2,8 +2,8 @@
 // 1. คลังข้อมูลเริ่มต้น (Initial Data State)
 // ==========================================
 
-// รายชื่อพนักงานเริ่มต้น (รวม "นาย อนุกาล มิลา")
-let staffList = [
+// รายชื่อพนักงานค่าเริ่มต้นของระบบ
+const DEFAULT_STAFF_LIST = [
   "นาย ธีระภัทร ทรัพย์ทับมา",
   "นาย วัชรพล แสงทับทิม",
   "นาย เกียรติอนันต์ ซอนิมิตรเกิดลาภ",
@@ -18,8 +18,10 @@ let staffList = [
   "นาย ชัยมงคล จับจิตร์"
 ];
 
+// โหลดรายชื่อพนักงานจาก LocalStorage (รวมชื่อที่เคยเพิ่มใหม่ในเครื่อง)
+let staffList = JSON.parse(localStorage.getItem('otStaffList')) || [...DEFAULT_STAFF_LIST];
+
 // ตารางตำแหน่งรายบุคคล ใช้เมื่อติ๊กเลือกผู้ปฏิบัติงานตั้งแต่ 2 คนขึ้นไปตอนพิมพ์ใบ OTPAPER.jpg
-// (ใช้คีย์ที่ตัดช่องว่างซ้ำออก เพื่อให้จับคู่ชื่อได้ตรงแน่นอนแม้มีช่องว่างหลายเคาะ)
 const STAFF_POSITION_MAP = {
   "นาย ธีระภัทร ทรัพย์ทับมา": "Project Engineer",
   "นาย วัชรพล แสงทับทิม": "Ass.Engineer",
@@ -35,79 +37,100 @@ const STAFF_POSITION_MAP = {
   "นาย ชัยมงคล จับจิตร์": "Ass.Engineer"
 };
 
+// ตารางหัวหน้างานรายบุคคล ใช้เมื่อติ๊กเลือกผู้ปฏิบัติงานตั้งแต่ 2 คนขึ้นไปตอนพิมพ์ใบ OTPAPER.jpg
+const STAFF_SUPERVISOR_MAP = {
+  "นาย ธีระภัทร ทรัพย์ทับมา": "นายอานันท์ อาริยะธนิตกุล",
+  "นาย วัชรพล แสงทับทิม": "นายอภินันท์ พงศ์มณี",
+  "นาย เกียรติอนันต์ ซอนิมิตรเกิดลาภ": "นายอานันท์ อาริยะธนิตกุล",
+  "นาย สหัสวรรษ ลิ้มสุวรรณมณี": "นายอภินันท์ พงศ์มณี",
+  "นาย อภิเทพ หงษ์ทอง": "นาย อรรถพล เฉลิมชัย",
+  "นาย เกรียงไกร บุญเรือง": "นายอะดิสรณ์ แสงกระจ่าง",
+  "นาย อนุกาล มิลา": "นายอานันท์ อาริยะธนิตกุล",
+  "นาย ธีรพงษ์ วงค์อ้าย": "นายอะดิสรณ์ แสงกระจ่าง",
+  "นาย ชัชชานนท์ บุญอาจ": "นายอานันท์ อาริยะธนิตกุล",
+  "นาย ศิริศักดิ์ จิตต์ประสาท": "นาย อรรถพล เฉลิมชัย",
+  "นาย ศิวณัฐ จิตต์ประสาท": "นายอะดิสรณ์ แสงกระจ่าง",
+  "นาย ชัยมงคล จับจิตร์": "นายอะดิสรณ์ แสงกระจ่าง"
+};
+
 // ข้อความต่อท้ายรายการงานอัตโนมัติทั้งในสรุปข้อความและใบ OTPAPER.jpg
 const TRAILING_TASK_TEXT = "เดินทางกลับ Office";
 
-// โหลดรายละเอียดงานล่าสุดจาก LocalStorage (ถ้าไม่มีให้เริ่มต้นด้วยค่าว่าง 1 บรรทัด)
+// โหลดรายการงานล่าสุดจาก LocalStorage
 let tasks = JSON.parse(localStorage.getItem('lastTasks')) || [""];
 
 // โหลดประวัติการทำงานย้อนหลังทั้งหมดจาก LocalStorage
 let otHistory = JSON.parse(localStorage.getItem('otHistoryRecords')) || [];
 
-// ตัวแปรเก็บ Instance ของกราฟรายปี
+// ตัวแปรอ้างอิงกราฟรายปี
 let yearlyChart = null;
 
-// ตัวแปรเก็บ ID ของรายการที่กำลังแก้ไข (ถ้าเป็น null แปลว่าสร้างใหม่)
+// ตัวแปรเก็บ ID รายการประวัติที่กำลังแก้ไข (null = สร้างใหม่)
 let editingRecordId = null;
 
-// ตัวแปรเก็บลำดับรายการที่กำลังถูกลากในประวัติ
+// ตัวแปรเก็บ index รายการประวัติที่กำลังถูกลาก
 let draggedIndex = null;
 
 // ==========================================
-// 2. ฟังก์ชันเริ่มต้นทำงานเมื่อโหลดหน้าเว็บ (DOM Content Loaded)
+// 2. ฟังก์ชันเริ่มต้นทำงานและจำค่าล่าสุดในเครื่อง
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-  // ดึงวันที่ปัจจุบันในรูปแบบ YYYY-MM-DD
+  // เตรียมค่าวันที่ปัจจุบันรูปแบบ YYYY-MM-DD
   const today = new Date();
   const todayStr = today.toISOString().split('T')[0];
 
-  // โหลดสถานะติ๊กใช้วันนี้
+  // กู้คืนสถานะติ๊กใช้วันที่ปัจจุบันอัตโนมัติ
   const savedUseToday = localStorage.getItem('useTodayDate') === 'true';
   const useTodayCheck = document.getElementById('useTodayDateCheck');
   useTodayCheck.checked = savedUseToday;
 
-  // กำหนดค่าวันที่ปฏิบัติงาน (ถ้าติ๊กใช้วันนี้ หรือยังไม่มีค่าบันทึก ให้ใช้วันที่ปัจจุบัน)
+  // กู้คืนวันที่ปฏิบัติงานล่าสุด
   const savedWorkDate = localStorage.getItem('lastWorkDate');
   document.getElementById('workDate').value = savedUseToday ? todayStr : (savedWorkDate || todayStr);
 
-  // กำหนดค่าเริ่มต้นของเดือนในส่วนสรุปสถิติ (YYYY-MM)
-  document.getElementById('filterMonth').value = today.toISOString().slice(0, 7);
+  // กู้คืนเดือนที่เลือกดูสถิติล่าสุด
+  const savedFilterMonth = localStorage.getItem('lastFilterMonth');
+  document.getElementById('filterMonth').value = savedFilterMonth || today.toISOString().slice(0, 7);
 
-  // โหลดค่าชื่อโครงการล่าสุด
+  // กู้คืนชื่อโครงการล่าสุด
   const savedProject = localStorage.getItem('lastProjectName');
   document.getElementById('projectName').value = savedProject !== null ? savedProject : "OS LV";
 
-  // โหลดค่าสถานที่ปฏิบัติงานล่าสุด
+  // กู้คืนสถานที่ปฏิบัติงานล่าสุด
   const savedLocation = localStorage.getItem('lastLocationName');
   document.getElementById('locationName').value = savedLocation !== null ? savedLocation : "AOT (เช้า)";
 
-  // โหลดค่าปัญหาและอุปสรรคล่าสุด
+  // กู้คืนปัญหาและอุปสรรคล่าสุด
   const savedObstacle = localStorage.getItem('lastObstacleText');
   document.getElementById('obstacleText').value = savedObstacle !== null ? savedObstacle : "-";
 
-  // โหลดสถานะติ๊ก "ไม่พักเบรก" (ปกติ = ทำงาน 9 ชม. รวมพัก 1 ชม., ติ๊ก = ทำงาน 8 ชม.)
+  // กู้คืนข้อความสรุปล่าสุดที่เคยสร้างหรือเปิดดู
+  const savedOutputText = localStorage.getItem('lastOutputResult');
+  if (savedOutputText !== null) {
+    document.getElementById('outputResult').value = savedOutputText;
+  }
+
+  // กู้คืนสถานะไม่พักเบรกและเวลาต่างๆ ล่าสุด
   const noBreakCheck = document.getElementById('noBreakCheck');
   noBreakCheck.checked = localStorage.getItem('lastNoBreak') === 'true';
 
-  // โหลดเวลาเริ่มงาน (ค่าเริ่มต้น 05:00)
   const startTimeInput = document.getElementById('startTime');
   startTimeInput.value = localStorage.getItem('lastStartTime') || "05:00";
 
-  // คำนวณและตั้งค่าเวลาเลิกงานอัตโนมัตินับจากเวลาเริ่มงาน (+9 ชม. หรือ +8 ชม. เมื่อไม่พัก)
-  const autoEndTime = computeAutoEndTime(startTimeInput.value, noBreakCheck.checked);
   const endTimeInput = document.getElementById('endTime');
-  endTimeInput.value = autoEndTime;
-  localStorage.setItem('lastEndTime', autoEndTime);
+  const savedEndTime = localStorage.getItem('lastEndTime');
+  endTimeInput.value = savedEndTime || computeAutoEndTime(startTimeInput.value, noBreakCheck.checked);
 
-  // โหลดเวลาเริ่มและสิ้นสุดการปฏิบัติงานล่วงเวลาล่าสุด (เริ่มต้นเวลาเริ่ม OT ให้ตรงกับเวลาเลิกงานอัตโนมัติ)
   const otStartInput = document.getElementById('otStartTime');
-  otStartInput.value = localStorage.getItem('lastOtStartTime') || autoEndTime;
-  document.getElementById('otEndTime').value = localStorage.getItem('lastOtEndTime') || "19:00";
+  const savedOtStart = localStorage.getItem('lastOtStartTime');
+  otStartInput.value = savedOtStart || endTimeInput.value;
 
-  // โหลดค่าตำแหน่งและหัวหน้างานที่ติ๊กไว้ล่าสุด
+  const otEndInput = document.getElementById('otEndTime');
+  const savedOtEnd = localStorage.getItem('lastOtEndTime');
+  otEndInput.value = savedOtEnd || "19:00";
+
+  // กู้คืนตัวเลือกตำแหน่ง/หัวหน้างาน และเรนเดอร์ส่วนต่างๆ บนหน้าเว็บ
   restoreSavedOptions();
-
-  // แสดงผลตารางงาน, รายชื่อพนักงาน, คำนวณเวลา, และประวัติ
   renderTasks();
   renderStaffCheckboxes();
   calculateTime();
@@ -115,12 +138,12 @@ document.addEventListener('DOMContentLoaded', () => {
   updateMonthlySummary();
   initYearlyChart();
 
-  // ผูกเหตุการณ์บันทึกวันที่ปฏิบัติงาน
+  // บันทึกวันที่ปฏิบัติงานเมื่อเปลี่ยนค่า
   document.getElementById('workDate').addEventListener('change', (e) => {
     localStorage.setItem('lastWorkDate', e.target.value);
   });
 
-  // ผูกเหตุการณ์ติ๊กใช้วันนี้
+  // บันทึกและอัปเดตวันที่ปัจจุบันเมื่อติ๊กใช้วันนี้
   useTodayCheck.addEventListener('change', (e) => {
     localStorage.setItem('useTodayDate', e.target.checked);
     if (e.target.checked) {
@@ -130,62 +153,69 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ผูกเหตุการณ์บันทึกข้อมูลชื่อโครงการอัตโนมัติเมื่อพิมพ์
+  // บันทึกชื่อโครงการอัตโนมัติขณะพิมพ์
   document.getElementById('projectName').addEventListener('input', (e) => {
     localStorage.setItem('lastProjectName', e.target.value);
   });
 
-  // ผูกเหตุการณ์บันทึกสถานที่ปฏิบัติงานอัตโนมัติเมื่อพิมพ์
+  // บันทึกสถานที่ปฏิบัติงานอัตโนมัติขณะพิมพ์
   document.getElementById('locationName').addEventListener('input', (e) => {
     localStorage.setItem('lastLocationName', e.target.value);
   });
 
-  // ผูกเหตุการณ์บันทึกปัญหาและอุปสรรคอัตโนมัติเมื่อพิมพ์
+  // บันทึกปัญหาและอุปสรรคอัตโนมัติขณะพิมพ์
   document.getElementById('obstacleText').addEventListener('input', (e) => {
     localStorage.setItem('lastObstacleText', e.target.value);
   });
 
-  // ผูกเหตุการณ์บันทึกตำแหน่งเมื่อติ๊กเลือก
+  // บันทึกข้อความสรุปอัตโนมัติเมื่อมีการแก้ไข
+  document.getElementById('outputResult').addEventListener('input', (e) => {
+    localStorage.setItem('lastOutputResult', e.target.value);
+  });
+
+  // บันทึกตำแหน่งที่ติ๊กเลือก
   document.querySelectorAll('.position-check').forEach((cb) => {
     cb.addEventListener('change', savePositionSelection);
   });
 
-  // ผูกเหตุการณ์บันทึกหัวหน้างานเมื่อติ๊กเลือก
+  // บันทึกหัวหน้างานที่ติ๊กเลือก
   document.querySelectorAll('.supervisor-check').forEach((cb) => {
     cb.addEventListener('change', saveSupervisorSelection);
   });
 
-  // เมื่อเปลี่ยนเวลาเริ่มงาน ให้เลือกเวลาเลิกงานอัตโนมัติ (+9 ชม. หรือ +8 ชม. ถ้าไม่พัก)
+  // เมื่อเปลี่ยนเวลาเริ่มงาน ให้คำนวณเวลาเลิกงานอัตโนมัติและบันทึกลงเครื่อง
   startTimeInput.addEventListener('change', (e) => {
     localStorage.setItem('lastStartTime', e.target.value);
     applyAutoEndTimeFromStart();
     calculateTime();
   });
 
-  // ผูกเหตุการณ์บันทึกเวลาเลิกงานเมื่อผู้ใช้เลือกหรือปรับเอง
+  // บันทึกเวลาเลิกงานเมื่อเปลี่ยนค่า
   endTimeInput.addEventListener('change', (e) => {
     localStorage.setItem('lastEndTime', e.target.value);
     calculateTime();
   });
 
-  // ผูกเหตุการณ์บันทึกเวลาเริ่ม OT / สิ้นสุด OT
-  document.getElementById('otStartTime').addEventListener('change', (e) => {
+  // บันทึกเวลาเริ่ม OT เมื่อเปลี่ยนค่า
+  otStartInput.addEventListener('change', (e) => {
     localStorage.setItem('lastOtStartTime', e.target.value);
     calculateTime();
   });
-  document.getElementById('otEndTime').addEventListener('change', (e) => {
+
+  // บันทึกเวลาสิ้นสุด OT เมื่อเปลี่ยนค่า
+  otEndInput.addEventListener('change', (e) => {
     localStorage.setItem('lastOtEndTime', e.target.value);
     calculateTime();
   });
 
-  // เมื่อติ๊กหรือเอาติ๊กออกที่ "ไม่พักเบรก" ให้คำนวณเวลาเลิกงานอัตโนมัติใหม่ (+8 ชม. หรือ +9 ชม.)
+  // เมื่อติ๊กไม่พักเบรก ให้คำนวณเวลาเลิกงานใหม่และบันทึกลงเครื่อง
   noBreakCheck.addEventListener('change', (e) => {
     localStorage.setItem('lastNoBreak', e.target.checked);
     applyAutoEndTimeFromStart();
     calculateTime();
   });
 
-  // ผูกปุ่มติ๊กเลือกเวลาด่วนทั้งหมด
+  // ผูกปุ่มเลือกเวลาด่วนและบันทึกลงเครื่อง
   document.querySelectorAll('.quick-time-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const parentGroup = btn.closest('.quick-time-group');
@@ -193,21 +223,23 @@ document.addEventListener('DOMContentLoaded', () => {
       const chosenTime = btn.dataset.time;
       const inputEl = document.getElementById(targetId);
 
-      // กำหนดค่าเวลาลง input ที่สัมพันธ์กันและบันทึกลง LocalStorage
       inputEl.value = chosenTime;
       if (targetId === 'startTime') {
         localStorage.setItem('lastStartTime', chosenTime);
         applyAutoEndTimeFromStart();
+      } else if (targetId === 'endTime') {
+        localStorage.setItem('lastEndTime', chosenTime);
+      } else if (targetId === 'otStartTime') {
+        localStorage.setItem('lastOtStartTime', chosenTime);
+      } else if (targetId === 'otEndTime') {
+        localStorage.setItem('lastOtEndTime', chosenTime);
       }
-      if (targetId === 'endTime') localStorage.setItem('lastEndTime', chosenTime);
-      if (targetId === 'otStartTime') localStorage.setItem('lastOtStartTime', chosenTime);
-      if (targetId === 'otEndTime') localStorage.setItem('lastOtEndTime', chosenTime);
 
       calculateTime();
     });
   });
 
-  // ผูกฟังก์ชันปุ่มกดต่างๆ ภายในฟอร์ม
+  // ผูกปุ่มทำงานหลักต่างๆ
   document.getElementById('addTaskBtn').addEventListener('click', addNewTaskField);
   document.getElementById('refreshTaskBtn').addEventListener('click', refreshTasksData);
   document.getElementById('refreshStaffBtn').addEventListener('click', refreshStaffData);
@@ -217,12 +249,16 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('printOtPaperBtn').addEventListener('click', () => printOtPaperFromCurrentForm());
   document.getElementById('cancelEditBtn').addEventListener('click', cancelEditMode);
   document.getElementById('copyTextBtn').addEventListener('click', copyToClipboard);
-  document.getElementById('filterMonth').addEventListener('change', updateMonthlySummary);
+  document.getElementById('filterMonth').addEventListener('change', (e) => {
+    localStorage.setItem('lastFilterMonth', e.target.value);
+    updateMonthlySummary();
+    initYearlyChart();
+  });
   document.getElementById('resetFormBtn').addEventListener('click', resetFormInputs);
 });
 
 // ==========================================
-// 2.1 ฟังก์ชันคำนวณเวลาเลิกงานอัตโนมัตินับจากเวลาเริ่มงาน (9 ชม. หรือ 8 ชม.)
+// 2.1 คำนวณเวลาเลิกงานอัตโนมัติ (+9 ชม. หรือ +8 ชม. เมื่อไม่พัก)
 // ==========================================
 function computeAutoEndTime(startStr, noBreak) {
   if (!startStr) return "14:00";
@@ -243,14 +279,13 @@ function applyAutoEndTimeFromStart() {
   endInput.value = newEndTime;
   localStorage.setItem('lastEndTime', newEndTime);
 
-  // อัปเดตเวลาเริ่มปฏิบัติงานล่วงเวลาเริ่มต้นให้ตรงกับเวลาเลิกงานอัตโนมัติด้วย
   const otStartInput = document.getElementById('otStartTime');
   otStartInput.value = newEndTime;
   localStorage.setItem('lastOtStartTime', newEndTime);
 }
 
 // ==========================================
-// 2.2 ฟังก์ชันบันทึกและกู้คืนค่า Checkbox ตำแหน่ง & หัวหน้างาน
+// 2.2 บันทึกและกู้คืนค่า Checkbox ตำแหน่ง & หัวหน้างาน
 // ==========================================
 function savePositionSelection() {
   const selected = Array.from(document.querySelectorAll('.position-check:checked')).map((cb) => cb.value);
@@ -275,7 +310,7 @@ function restoreSavedOptions() {
 }
 
 // ==========================================
-// 3. ฟังก์ชันคำนวณเวลาและชั่วโมงโอที (Time & OT Calculation)
+// 3. คำนวณเวลาและชั่วโมงโอที
 // ==========================================
 function calcDiffMinutes(startStr, endStr) {
   if (!startStr || !endStr) return 0;
@@ -304,7 +339,6 @@ function calculateTime() {
 
   if (!startVal || !endVal) return;
 
-  // เกณฑ์ชั่วโมงทำงานปกติ: ปกติ = 9 ชม. (รวมพัก 1 ชม.), ถ้าติ๊ก "ไม่พักเบรก" = 8 ชม.
   const regularHours = noBreak ? 8 : 9;
   const regularLimitMins = regularHours * 60;
 
@@ -366,7 +400,7 @@ function calculateTime() {
 }
 
 // ==========================================
-// 4. ฟังก์ชันรีเซ็ตข้อมูลฟอร์มทั้งหมด (Reset Form)
+// 4. รีเซ็ตข้อมูลฟอร์มทั้งหมด
 // ==========================================
 function resetFormInputs() {
   if (confirm("คุณต้องการล้างข้อมูลในฟอร์มทั้งหมดให้ว่างใช่หรือไม่?")) {
@@ -384,6 +418,7 @@ function resetFormInputs() {
     document.getElementById('projectName').value = "";
     document.getElementById('locationName').value = "";
     document.getElementById('obstacleText').value = "-";
+    document.getElementById('outputResult').value = "";
 
     document.querySelectorAll('.position-check').forEach((cb) => (cb.checked = false));
     document.querySelectorAll('.supervisor-check').forEach((cb) => (cb.checked = false));
@@ -398,6 +433,7 @@ function resetFormInputs() {
     localStorage.removeItem('lastProjectName');
     localStorage.removeItem('lastLocationName');
     localStorage.removeItem('lastObstacleText');
+    localStorage.removeItem('lastOutputResult');
     localStorage.removeItem('lastTasks');
     localStorage.removeItem('lastSelectedStaff');
     localStorage.removeItem('lastPositions');
@@ -407,7 +443,6 @@ function resetFormInputs() {
     renderTasks();
 
     document.querySelectorAll('.staff-check').forEach((cb) => (cb.checked = false));
-    document.getElementById('outputResult').value = "";
 
     calculateTime();
     alert("🔄 รีเซ็ตข้อมูลฟอร์มเรียบร้อยแล้ว!");
@@ -415,20 +450,18 @@ function resetFormInputs() {
 }
 
 // ==========================================
-// 5. ฟังก์ชันจัดการรายการงาน (Tasks & Refresh Tasks)
+// 5. จัดการรายการงาน (พร้อมเลขลำดับ 1., 2., 3.)
 // ==========================================
-
-// สร้างรายการงานพร้อมต่อท้าย "เดินทางกลับ Office" อัตโนมัติ (ไม่ซ้ำหากมีอยู่แล้ว)
 function getFinalTaskItems(rawTaskList) {
   const cleaned = (rawTaskList || [])
     .map((t) => String(t || '').trim())
     .filter((t) => t !== '');
 
-  // กรองรายการที่ตรงกับข้อความต่อท้ายออกก่อน เพื่อป้องกันการซ้ำกัน
   const withoutTrailing = cleaned.filter((t) => t !== TRAILING_TASK_TEXT);
   return [...withoutTrailing, TRAILING_TASK_TEXT];
 }
 
+// แสดงช่องกรอกรายละเอียดงานพร้อมตัวเลขลำดับด้านหน้า (1., 2., 3.)
 function renderTasks() {
   const container = document.getElementById('taskList');
   container.innerHTML = '';
@@ -437,7 +470,8 @@ function renderTasks() {
     const div = document.createElement('div');
     div.className = 'task-item-row';
     div.innerHTML = `
-      <input type="text" class="mac-input" value="${escapeHtml(task)}" placeholder="กรอกรายละเอียดงาน..." oninput="updateTaskValue(${index}, this.value)">
+      <span class="task-number">${index + 1}.</span>
+      <input type="text" class="mac-input" value="${escapeHtml(task)}" placeholder="กรอกรายละเอียดงานข้อที่ ${index + 1}..." oninput="updateTaskValue(${index}, this.value)">
       <button type="button" class="btn btn-danger" onclick="removeTask(${index})">✕</button>
     `;
     container.appendChild(div);
@@ -470,19 +504,19 @@ function refreshTasksData() {
 }
 
 // ==========================================
-// 6. ฟังก์ชันจัดการรายชื่อพนักงาน (Staff Checkboxes)
+// 6. จัดการรายชื่อพนักงาน
 // ==========================================
 function renderStaffCheckboxes() {
   const container = document.getElementById('staffCheckboxContainer');
   container.innerHTML = '';
 
-  const savedSelectedStaff = JSON.parse(localStorage.getItem('lastSelectedStaff'));
+  const savedSelectedStaff = JSON.parse(localStorage.getItem('lastSelectedStaff')) || [];
 
   staffList.forEach((name) => {
     const label = document.createElement('label');
     label.className = 'staff-checkbox-item';
 
-    const isChecked = savedSelectedStaff !== null ? savedSelectedStaff.includes(name) : false;
+    const isChecked = savedSelectedStaff.includes(name);
 
     label.innerHTML = `
       <input type="checkbox" value="${escapeHtml(name)}" class="staff-check" ${isChecked ? 'checked' : ''} onchange="saveStaffSelection()">
@@ -500,20 +534,28 @@ function saveStaffSelection() {
 function refreshStaffData() {
   document.querySelectorAll('.staff-check').forEach((cb) => (cb.checked = false));
   localStorage.setItem('lastSelectedStaff', JSON.stringify([]));
-  alert("🔄 เคลียร์รายชื่อผู้ปฏิบัติงานทั้งหมดเรียบร้อยแล้ว!");
+  alert("🔄 เคลียร์รายชื่อผู้ปฏิบัติงานที่ติ๊กเลือกเรียบร้อยแล้ว!");
 }
 
 function addNewStaffPrompt() {
   const newName = prompt("กรุณากรอกชื่อ-นามสกุล พนักงานใหม่:");
   if (newName && newName.trim() !== "") {
-    staffList.push(newName.trim());
+    const trimmed = newName.trim();
+    if (!staffList.includes(trimmed)) {
+      staffList.push(trimmed);
+      localStorage.setItem('otStaffList', JSON.stringify(staffList));
+    }
     renderStaffCheckboxes();
   }
 }
 
 // ==========================================
-// 7. ฟังก์ชันแปลงวันที่เป็นรูปแบบภาษาไทย
+// 7. แปลงวันที่และข้อความ
 // ==========================================
+function normalizeNameKey(name) {
+  return String(name || '').replace(/\s+/g, ' ').trim();
+}
+
 function formatThaiDate(dateStr) {
   if (!dateStr) return '';
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -535,7 +577,6 @@ function formatShortThaiDate(dateStr) {
   return `${day}/${month}/${yearBE}`;
 }
 
-// แยก วัน / เดือน / ปี เป็น span เพื่อให้ปรับระยะห่างรอบเครื่องหมาย "/" ได้อิสระ
 function formatDateSlashHtml(dateStr) {
   if (!dateStr) return '';
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -554,7 +595,7 @@ function escapeHtml(str) {
 }
 
 // ==========================================
-// 8. ฟังก์ชันสร้างข้อความสรุปขออนุมัติ OT
+// 8. สร้างข้อความสรุปขออนุมัติ OT
 // ==========================================
 function generateOutputText() {
   const rawDate = document.getElementById('workDate').value;
@@ -576,7 +617,6 @@ function generateOutputText() {
 
   const selectedStaff = Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value);
 
-  // ต่อท้าย "เดินทางกลับ Office" ให้รายการงานในข้อความสรุปเสมอ
   const finalTaskList = getFinalTaskItems(tasks);
   const taskTextLines = finalTaskList.map((t, i) => `${i + 1}. ${t}`);
   const staffTextLines = selectedStaff.map((s, i) => `${i + 1}. ${s}`);
@@ -605,11 +645,12 @@ ${staffTextLines.join('\n')}
 @`;
 
   document.getElementById('outputResult').value = result;
+  localStorage.setItem('lastOutputResult', result);
   return result;
 }
 
 // ==========================================
-// 9. ฟังก์ชันคัดลอกข้อความไปยังคลิปบอร์ด
+// 9. คัดลอกข้อความไปยังคลิปบอร์ด
 // ==========================================
 function copyToClipboard() {
   const txtArea = document.getElementById('outputResult');
@@ -622,7 +663,7 @@ function copyToClipboard() {
 }
 
 // ==========================================
-// 10. ฟังก์ชันบันทึกประวัติ หรือ บันทึกการแก้ไข (Save / Update Record)
+// 10. บันทึกประวัติ หรือ บันทึกการแก้ไข
 // ==========================================
 function saveOTRecord() {
   const rawDate = document.getElementById('workDate').value;
@@ -691,7 +732,7 @@ function saveOTRecord() {
 }
 
 // ==========================================
-// 11. ฟังก์ชันแสดงรายการประวัติย้อนหลัง พร้อมระบบลากสลับตำแหน่ง
+// 11. แสดงรายการประวัติย้อนหลัง พร้อมระบบลากสลับตำแหน่ง
 // ==========================================
 function renderHistory() {
   const container = document.getElementById('historyListContainer');
@@ -780,12 +821,14 @@ function moveHistory(index, direction) {
 }
 
 // ==========================================
-// 12. ฟังก์ชันจัดการประวัติ (ดูข้อความ / แก้ไข / ยกเลิกแก้ไข / ลบ)
+// 12. จัดการประวัติ (ดูข้อความ / แก้ไข / ยกเลิกแก้ไข / ลบ)
 // ==========================================
 function loadHistoryToText(id) {
   const rec = otHistory.find((r) => String(r.id) === String(id));
   if (!rec) return;
-  document.getElementById('outputResult').value = rec.fullText || '';
+  const text = rec.fullText || '';
+  document.getElementById('outputResult').value = text;
+  localStorage.setItem('lastOutputResult', text);
   document.getElementById('outputResult').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -801,7 +844,7 @@ function editHistory(id) {
   document.getElementById('startTime').value = rec.startTime || '05:00';
   document.getElementById('noBreakCheck').checked = Boolean(rec.noBreak);
   document.getElementById('endTime').value = rec.endTime || computeAutoEndTime(rec.startTime || '05:00', Boolean(rec.noBreak));
-  document.getElementById('otStartTime').value = rec.otStartTime || '14:00';
+  document.getElementById('otStartTime').value = rec.otStartTime || document.getElementById('endTime').value;
   document.getElementById('otEndTime').value = rec.otEndTime || '19:00';
   document.getElementById('obstacleText').value = rec.obstacle || '-';
 
@@ -809,85 +852,240 @@ function editHistory(id) {
   document.querySelectorAll('.position-check').forEach((cb) => {
     cb.checked = recPositions.includes(cb.value);
   });
+  savePositionSelection();
 
   const recSupervisors = rec.supervisors || [];
   document.querySelectorAll('.supervisor-check').forEach((cb) => {
     cb.checked = recSupervisors.includes(cb.value);
   });
+  saveSupervisorSelection();
 
   tasks = Array.isArray(rec.tasks) && rec.tasks.length > 0 ? [...rec.tasks] : [""];
+  localStorage.setItem('lastTasks', JSON.stringify(tasks));
   renderTasks();
 
   const recStaff = rec.selectedStaff || [];
   document.querySelectorAll('.staff-check').forEach((cb) => {
     cb.checked = recStaff.includes(cb.value);
   });
+  saveStaffSelection();
 
   calculateTime();
-
-  document.getElementById('saveRecordBtn').textContent = '💾 บันทึกการแก้ไข';
   document.getElementById('cancelEditBtn').style.display = 'inline-block';
+  document.getElementById('saveRecordBtn').textContent = '💾 บันทึกการแก้ไข';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function cancelEditMode() {
   editingRecordId = null;
-  document.getElementById('saveRecordBtn').textContent = '💾 บันทึกประวัติลงเครื่อง';
   document.getElementById('cancelEditBtn').style.display = 'none';
+  document.getElementById('saveRecordBtn').textContent = '💾 บันทึกประวัติลงเครื่อง';
 }
 
 function deleteHistory(id) {
-  if (!confirm('คุณต้องการลบประวัติดังกล่าวใช่หรือไม่?')) return;
+  if (!confirm('ต้องการลบประวัติดังกล่าวใช่หรือไม่?')) return;
   otHistory = otHistory.filter((r) => String(r.id) !== String(id));
-  localStorage.setItem('otHistoryRecords', JSON.stringify(otHistory));
   if (String(editingRecordId) === String(id)) cancelEditMode();
+  localStorage.setItem('otHistoryRecords', JSON.stringify(otHistory));
   renderHistory();
   updateMonthlySummary();
   initYearlyChart();
 }
 
 // ==========================================
-// 13. ฟังก์ชันสรุปสถิติรายเดือนและกราฟรายปี
+// 13. พิมพ์ใบขออนุมัติ OT
+// ==========================================
+function buildOtPaperPagesHtml(data) {
+  const staffListForPrint = Array.isArray(data.selectedStaff) && data.selectedStaff.length > 0
+    ? data.selectedStaff
+    : [''];
+
+  const fallbackPosition = (data.positions && data.positions.length > 0)
+    ? data.positions.join(', ')
+    : '';
+
+  const fallbackSupervisor = (data.supervisors && data.supervisors.length > 0)
+    ? data.supervisors.join(', ')
+    : '';
+
+  const finalTaskLines = getFinalTaskItems(data.tasks || []);
+  const shortDate = formatShortThaiDate(data.date);
+  const dateSlashHtml = formatDateSlashHtml(data.date);
+
+  return staffListForPrint.map((staffName) => {
+    const cleanKey = normalizeNameKey(staffName);
+
+    // เมื่อติ๊กผู้ปฏิบัติงานตั้งแต่ 2 คนขึ้นไป ให้อิงตำแหน่งและหัวหน้างานตามตารางรายบุคคล
+    const positionText = staffListForPrint.length >= 2
+      ? (STAFF_POSITION_MAP[cleanKey] || fallbackPosition)
+      : (fallbackPosition || STAFF_POSITION_MAP[cleanKey] || '');
+
+    const supervisorText = staffListForPrint.length >= 2
+      ? (STAFF_SUPERVISOR_MAP[cleanKey] || fallbackSupervisor)
+      : (fallbackSupervisor || STAFF_SUPERVISOR_MAP[cleanKey] || '');
+
+    // ใส่เลขลำดับ 1., 2., ... นำหน้ารายละเอียดงานบนใบ OTPAPER.jpg
+    const taskHtml = finalTaskLines.slice(0, 5).map((line, idx) => `
+      <div class="ot-field field-task-line task-line-${idx}">${idx + 1}. ${escapeHtml(line)}</div>
+    `).join('');
+
+    return `
+      <div class="ot-paper-page">
+        <img src="OTPAPER.jpg" alt="แบบฟอร์มขออนุมัติ OT" class="ot-paper-bg">
+        <div class="ot-field field-staff-name">${escapeHtml(staffName)}</div>
+        <div class="ot-field field-position">${escapeHtml(positionText)}</div>
+        <div class="ot-field field-supervisor">${escapeHtml(supervisorText)}</div>
+        <div class="ot-field field-work-date">${escapeHtml(shortDate)}</div>
+        <div class="ot-field field-project">${escapeHtml(data.project || '')}</div>
+        <div class="ot-field field-start-time">${escapeHtml(data.startTime || '')}</div>
+        <div class="ot-field field-end-time">${escapeHtml(data.endTime || '')}</div>
+        <div class="ot-field field-ot-start">${escapeHtml(data.otStartStr || '')}</div>
+        <div class="ot-field field-ot-end">${escapeHtml(data.otEndStr || '')}</div>
+        <div class="ot-field field-total-duration">${escapeHtml(data.otText || '')}</div>
+        ${taskHtml}
+        <div class="ot-field field-requester-sign">${escapeHtml(staffName)}</div>
+        <div class="ot-field field-requester-date">${dateSlashHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function executePrintNow(htmlContent) {
+  const printArea = document.getElementById('printArea');
+  if (!printArea) return;
+
+  printArea.innerHTML = htmlContent;
+  void printArea.offsetHeight;
+
+  try {
+    window.print();
+  } catch (err) {
+    alert('เบราว์เซอร์ไม่รองรับการสั่งพิมพ์โดยตรง กรุณาเปิดผ่าน Safari แล้วลองอีกครั้ง');
+  }
+}
+
+function printOtPaperFromCurrentForm() {
+  calculateTime();
+  const summaryBox = document.getElementById('timeSummaryBox');
+
+  const formData = {
+    date: document.getElementById('workDate').value,
+    project: document.getElementById('projectName').value,
+    location: document.getElementById('locationName').value,
+    startTime: document.getElementById('startTime').value,
+    endTime: document.getElementById('endTime').value,
+    otStartStr: summaryBox.dataset.otStartStr || document.getElementById('otStartTime').value,
+    otEndStr: summaryBox.dataset.otEndStr || document.getElementById('otEndTime').value,
+    otText: summaryBox.dataset.otText || '0 ชั่วโมง',
+    positions: Array.from(document.querySelectorAll('.position-check:checked')).map((cb) => cb.value),
+    supervisors: Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cb.value),
+    tasks: [...tasks],
+    selectedStaff: Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value)
+  };
+
+  const html = buildOtPaperPagesHtml(formData);
+  executePrintNow(html);
+}
+
+function printOtPaperFromRecord(id) {
+  const rec = otHistory.find((r) => String(r.id) === String(id));
+  if (!rec) return;
+
+  const noBreak = Boolean(rec.noBreak);
+  const regularLimitMins = (noBreak ? 8 : 9) * 60;
+  let effectiveOtStartStr = rec.otStartTime || '';
+  let otMins = Number(rec.otMins || 0);
+
+  if (rec.startTime && rec.otStartTime && rec.otEndTime) {
+    const [sH, sM] = rec.startTime.split(':').map(Number);
+    const startTotalMins = sH * 60 + sM;
+    const [osH, osM] = rec.otStartTime.split(':').map(Number);
+    let osTotal = osH * 60 + osM;
+    if (osTotal < startTotalMins) osTotal += 24 * 60;
+
+    let oeTotal = calcDiffMinutes('00:00', rec.otEndTime);
+    if (oeTotal < startTotalMins) oeTotal += 24 * 60;
+
+    const actualOtStartTotal = Math.max(osTotal, startTotalMins + regularLimitMins);
+    otMins = Math.max(0, oeTotal - actualOtStartTotal);
+
+    const aH = Math.floor((actualOtStartTotal % (24 * 60)) / 60);
+    const aM = actualOtStartTotal % 60;
+    effectiveOtStartStr = `${String(aH).padStart(2, '0')}:${String(aM).padStart(2, '0')}`;
+  }
+
+  const recordData = {
+    date: rec.date,
+    project: rec.project,
+    location: rec.location,
+    startTime: rec.startTime,
+    endTime: rec.endTime,
+    otStartStr: effectiveOtStartStr,
+    otEndStr: rec.otEndTime,
+    otText: formatMinutesToText(otMins),
+    positions: rec.positions || [],
+    supervisors: rec.supervisors || [],
+    tasks: rec.tasks || [],
+    selectedStaff: rec.selectedStaff || []
+  };
+
+  const html = buildOtPaperPagesHtml(recordData);
+  executePrintNow(html);
+}
+
+// ==========================================
+// 14. สรุปสถิติรายเดือน และกราฟรายปี
 // ==========================================
 function updateMonthlySummary() {
-  const monthVal = document.getElementById('filterMonth').value;
-  if (!monthVal) return;
+  const filterMonthEl = document.getElementById('filterMonth');
+  const totalEl = document.getElementById('monthlyOtTotal');
+  if (!filterMonthEl || !totalEl) return;
 
-  const totalMins = otHistory
-    .filter((rec) => rec.date && rec.date.startsWith(monthVal))
+  const selectedMonth = filterMonthEl.value;
+  if (!selectedMonth) {
+    totalEl.textContent = '0 ชั่วโมง 0 นาที';
+    return;
+  }
+
+  const monthMins = otHistory
+    .filter((rec) => String(rec.date || '').startsWith(selectedMonth))
     .reduce((sum, rec) => sum + Number(rec.otMins || 0), 0);
 
-  const h = Math.floor(totalMins / 60);
-  const m = totalMins % 60;
-  document.getElementById('monthlyOtTotal').textContent = `${h} ชั่วโมง ${m} นาที`;
+  const h = Math.floor(monthMins / 60);
+  const m = monthMins % 60;
+  totalEl.textContent = `${h} ชั่วโมง ${m} นาที`;
 }
 
 function initYearlyChart() {
   const canvas = document.getElementById('yearlyOtChart');
   if (!canvas || typeof Chart === 'undefined') return;
 
-  const selectedYear = (document.getElementById('filterMonth').value || new Date().toISOString().slice(0, 7)).split('-')[0];
-  const monthLabels = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-  const monthlyHours = new Array(12).fill(0);
+  const filterMonthVal = document.getElementById('filterMonth')?.value || '';
+  const targetYear = filterMonthVal ? filterMonthVal.split('-')[0] : String(new Date().getFullYear());
 
-  otHistory.forEach((rec) => {
-    if (!rec.date || !rec.date.startsWith(`${selectedYear}-`)) return;
-    const monthIndex = Number(rec.date.split('-')[1]) - 1;
-    if (monthIndex >= 0 && monthIndex < 12) {
-      monthlyHours[monthIndex] += Number(rec.otMins || 0) / 60;
-    }
+  const monthlyHours = Array.from({ length: 12 }, (_, monthIdx) => {
+    const monthPrefix = `${targetYear}-${String(monthIdx + 1).padStart(2, '0')}`;
+    const totalMins = otHistory
+      .filter((rec) => String(rec.date || '').startsWith(monthPrefix))
+      .reduce((sum, rec) => sum + Number(rec.otMins || 0), 0);
+    return Number((totalMins / 60).toFixed(2));
   });
 
-  if (yearlyChart) yearlyChart.destroy();
+  const ctx = canvas.getContext('2d');
+  if (yearlyChart) {
+    yearlyChart.destroy();
+  }
 
-  yearlyChart = new Chart(canvas, {
+  yearlyChart = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: monthLabels,
+      labels: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
       datasets: [{
-        label: `ชั่วโมง OT ปี ${Number(selectedYear) + 543} (ชม.)`,
-        data: monthlyHours.map((val) => Number(val.toFixed(2))),
+        label: `ชั่วโมง OT ปี ${Number(targetYear) + 543}`,
+        data: monthlyHours,
         backgroundColor: 'rgba(0, 113, 227, 0.7)',
+        borderColor: 'rgba(0, 113, 227, 1)',
+        borderWidth: 1,
         borderRadius: 6
       }]
     },
@@ -895,137 +1093,14 @@ function initYearlyChart() {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        y: { beginAtZero: true }
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'ชั่วโมง'
+          }
+        }
       }
     }
   });
-}
-
-// ==========================================
-// 14. ฟังก์ชันสร้าง Template และพิมพ์ลงใบ OTPAPER.jpg
-// ==========================================
-
-// แปลงชื่อให้ตัดช่องว่างซ้ำออกเพื่อเทียบกับ STAFF_POSITION_MAP ได้ตรง
-function normalizeStaffKey(name) {
-  return String(name || '').trim().replace(/\s+/g, ' ');
-}
-
-// คืนค่าตำแหน่งของพนักงานแต่ละคนตอนพิมพ์:
-// - ถ้าติ๊กผู้ปฏิบัติงานแค่ 1 คน -> เลือกตามช่อง "ตำแหน่ง (ติ๊กเลือกได้)" ที่ติ๊กไว้
-// - ถ้าติ๊กผู้ปฏิบัติงานตั้งแต่ 2 คนขึ้นไป -> อิงตาม STAFF_POSITION_MAP ของแต่ละคน
-function resolveStaffPositionForPrint(staffName, selectedStaffCount, formPositions) {
-  const checkedFormPos = (formPositions && formPositions.length > 0) ? formPositions.join(' / ') : "";
-
-  if (selectedStaffCount <= 1) {
-    return checkedFormPos;
-  }
-
-  const mapped = STAFF_POSITION_MAP[normalizeStaffKey(staffName)];
-  return mapped || checkedFormPos;
-}
-
-function buildOtPaperHtml(data) {
-  const rawSelected = Array.isArray(data.selectedStaff) ? data.selectedStaff : [];
-  const selectedStaffCount = rawSelected.length;
-  const staffTargets = selectedStaffCount > 0 ? rawSelected : [""];
-
-  const supervisorText = (data.supervisors && data.supervisors.length > 0) ? data.supervisors.join(' / ') : "";
-  const shortDateText = formatShortThaiDate(data.date);
-  const requesterDateSlashHtml = formatDateSlashHtml(data.date);
-
-  // แยกแต่ละรายการงานเป็นบรรทัดย่อย พร้อมต่อท้าย "เดินทางกลับ Office" เสมอ
-  const cleanTasks = getFinalTaskItems(data.tasks).map((t, idx) => `${idx + 1}. ${t}`);
-
-  const taskRowsHtml = cleanTasks
-    .map((line, idx) => `<div class="ot-field field-task-line task-line-${idx}">${escapeHtml(line)}</div>`)
-    .join('');
-
-  // พิมพ์แยกใบตามรายชื่อที่ติ๊กเลือก โดยใช้ชื่อผู้ปฏิบัติงานที่ติ๊กเลือกเป็น "ผู้ขออนุมัติ" พร้อมวัน/เดือน/ปี
-  return staffTargets.map((staffName) => {
-    const positionText = resolveStaffPositionForPrint(staffName, selectedStaffCount, data.positions);
-
-    return `
-      <div class="ot-paper-page">
-        <img src="OTPAPER.jpg" alt="OTPAPER" class="ot-paper-bg">
-
-        <div class="ot-field field-staff-name">${escapeHtml(staffName)}</div>
-        <div class="ot-field field-position">${escapeHtml(positionText)}</div>
-        <div class="ot-field field-supervisor">${escapeHtml(supervisorText)}</div>
-        <div class="ot-field field-work-date">${escapeHtml(shortDateText)}</div>
-        <div class="ot-field field-project">${escapeHtml(data.project || '')}</div>
-        <div class="ot-field field-start-time">${escapeHtml(data.startTime || '')}</div>
-        <div class="ot-field field-end-time">${escapeHtml(data.endTime || '')}</div>
-        <div class="ot-field field-ot-start">${escapeHtml(data.otStartTime || '')}</div>
-        <div class="ot-field field-ot-end">${escapeHtml(data.otEndTime || '')}</div>
-        <div class="ot-field field-total-duration">${escapeHtml(data.otText || '')}</div>
-        ${taskRowsHtml}
-        <div class="ot-field field-requester-sign">${escapeHtml(staffName)}</div>
-        <div class="ot-field field-requester-date">${requesterDateSlashHtml}</div>
-      </div>
-    `;
-  }).join('');
-}
-
-function triggerPrintAfterImageLoad() {
-  const imgs = document.querySelectorAll('#printArea img');
-  if (imgs.length === 0) {
-    window.print();
-    return;
-  }
-
-  const promises = Array.from(imgs).map((img) => {
-    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-    return new Promise((resolve) => {
-      img.addEventListener('load', resolve, { once: true });
-      img.addEventListener('error', resolve, { once: true });
-    });
-  });
-
-  Promise.all(promises).then(() => {
-    setTimeout(() => window.print(), 80);
-  });
-}
-
-function printOtPaperFromCurrentForm() {
-  calculateTime();
-  const summaryBox = document.getElementById('timeSummaryBox');
-
-  const currentData = {
-    date: document.getElementById('workDate').value,
-    project: document.getElementById('projectName').value,
-    startTime: document.getElementById('startTime').value,
-    endTime: document.getElementById('endTime').value,
-    otStartTime: summaryBox.dataset.otStartStr || document.getElementById('otStartTime').value,
-    otEndTime: summaryBox.dataset.otEndStr || document.getElementById('otEndTime').value,
-    otText: summaryBox.dataset.otText || '',
-    positions: Array.from(document.querySelectorAll('.position-check:checked')).map((cb) => cb.value),
-    supervisors: Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cb.value),
-    tasks: [...tasks],
-    selectedStaff: Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value)
-  };
-
-  document.getElementById('printArea').innerHTML = buildOtPaperHtml(currentData);
-  triggerPrintAfterImageLoad();
-}
-
-function printOtPaperFromRecord(id) {
-  const rec = otHistory.find((r) => String(r.id) === String(id));
-  if (!rec) return;
-
-  const recordData = {
-    date: rec.date,
-    project: rec.project,
-    startTime: rec.startTime,
-    endTime: rec.endTime,
-    otStartTime: rec.otStartTime || '',
-    otEndTime: rec.otEndTime || '',
-    otText: formatMinutesToText(rec.otMins || 0),
-    positions: rec.positions || [],
-    supervisors: rec.supervisors || [],
-    tasks: rec.tasks || [],
-    selectedStaff: rec.selectedStaff || []
-  };
-
-  document.getElementById('printArea').innerHTML = buildOtPaperHtml(recordData);
-  triggerPrintAfterImageLoad();
 }
