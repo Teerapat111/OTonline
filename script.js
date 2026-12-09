@@ -595,7 +595,7 @@ function escapeHtml(str) {
 }
 
 // ==========================================
-// 8. สร้างข้อความสรุปขออนุมัติ OT
+// 8. สร้างข้อความสรุปขออนุมัติ OT (ไม่มีบรรทัด ตำแหน่ง และ หัวหน้างาน)
 // ==========================================
 function generateOutputText() {
   const rawDate = document.getElementById('workDate').value;
@@ -604,9 +604,6 @@ function generateOutputText() {
   const startVal = document.getElementById('startTime').value;
   const endVal = document.getElementById('endTime').value;
   const obstacle = document.getElementById('obstacleText').value;
-
-  const positions = Array.from(document.querySelectorAll('.position-check:checked')).map((cb) => cb.value);
-  const supervisors = Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cb.value);
 
   const summaryBox = document.getElementById('timeSummaryBox');
   const otText = summaryBox.dataset.otText || '0 ชั่วโมง';
@@ -625,9 +622,6 @@ function generateOutputText() {
 ****${formatThaiDate(rawDate)}****
 โครงการ : ${project}
 สถานที่ : ${location}`;
-
-  if (positions.length > 0) result += `\nตำแหน่ง : ${positions.join(', ')}`;
-  if (supervisors.length > 0) result += `\nหัวหน้างาน : ${supervisors.join(', ')}`;
 
   result += `\n🕑เวลาปฏิบัติงาน : ${startVal}-${endVal} น.`;
   result += `\n📌เกณฑ์ชั่วโมงทำงานปกติ : ${regularHours} ชม.${noBreak ? ' (ไม่พักเบรก)' : ' (รวมพัก 1 ชม.)'}`;
@@ -821,15 +815,88 @@ function moveHistory(index, direction) {
 }
 
 // ==========================================
-// 12. จัดการประวัติ (ดูข้อความ / แก้ไข / ยกเลิกแก้ไข / ลบ)
+// 12. จัดการประวัติ (ดูข้อความ + เติมข้อมูลลงฟอร์มบนสุด / แก้ไข / ยกเลิกแก้ไข / ลบ)
 // ==========================================
+function applyRecordToForm(rec, persistStorage = true) {
+  if (!rec) return;
+
+  if (rec.date) {
+    document.getElementById('workDate').value = rec.date;
+    document.getElementById('useTodayDateCheck').checked = false;
+    if (persistStorage) {
+      localStorage.setItem('lastWorkDate', rec.date);
+      localStorage.setItem('useTodayDate', 'false');
+    }
+  }
+
+  const projectVal = rec.project || '';
+  document.getElementById('projectName').value = projectVal;
+  if (persistStorage) localStorage.setItem('lastProjectName', projectVal);
+
+  const locationVal = rec.location || '';
+  document.getElementById('locationName').value = locationVal;
+  if (persistStorage) localStorage.setItem('lastLocationName', locationVal);
+
+  const startVal = rec.startTime || '05:00';
+  document.getElementById('startTime').value = startVal;
+  if (persistStorage) localStorage.setItem('lastStartTime', startVal);
+
+  const noBreakVal = Boolean(rec.noBreak);
+  document.getElementById('noBreakCheck').checked = noBreakVal;
+  if (persistStorage) localStorage.setItem('lastNoBreak', String(noBreakVal));
+
+  const endVal = rec.endTime || computeAutoEndTime(startVal, noBreakVal);
+  document.getElementById('endTime').value = endVal;
+  if (persistStorage) localStorage.setItem('lastEndTime', endVal);
+
+  const otStartVal = rec.otStartTime || endVal;
+  document.getElementById('otStartTime').value = otStartVal;
+  if (persistStorage) localStorage.setItem('lastOtStartTime', otStartVal);
+
+  const otEndVal = rec.otEndTime || '19:00';
+  document.getElementById('otEndTime').value = otEndVal;
+  if (persistStorage) localStorage.setItem('lastOtEndTime', otEndVal);
+
+  const obstacleVal = rec.obstacle || '-';
+  document.getElementById('obstacleText').value = obstacleVal;
+  if (persistStorage) localStorage.setItem('lastObstacleText', obstacleVal);
+
+  const recPositions = rec.positions || [];
+  document.querySelectorAll('.position-check').forEach((cb) => {
+    cb.checked = recPositions.includes(cb.value);
+  });
+  if (persistStorage) savePositionSelection();
+
+  const recSupervisors = rec.supervisors || [];
+  document.querySelectorAll('.supervisor-check').forEach((cb) => {
+    cb.checked = recSupervisors.includes(cb.value);
+  });
+  if (persistStorage) saveSupervisorSelection();
+
+  tasks = Array.isArray(rec.tasks) && rec.tasks.length > 0 ? [...rec.tasks] : [""];
+  if (persistStorage) localStorage.setItem('lastTasks', JSON.stringify(tasks));
+  renderTasks();
+
+  const recStaff = rec.selectedStaff || [];
+  document.querySelectorAll('.staff-check').forEach((cb) => {
+    cb.checked = recStaff.includes(cb.value);
+  });
+  if (persistStorage) saveStaffSelection();
+
+  calculateTime();
+}
+
 function loadHistoryToText(id) {
   const rec = otHistory.find((r) => String(r.id) === String(id));
   if (!rec) return;
-  const text = rec.fullText || '';
+
+  applyRecordToForm(rec, true);
+
+  const text = rec.fullText || generateOutputText();
   document.getElementById('outputResult').value = text;
   localStorage.setItem('lastOutputResult', text);
-  document.getElementById('outputResult').scrollIntoView({ behavior: 'smooth' });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function editHistory(id) {
@@ -837,40 +904,8 @@ function editHistory(id) {
   if (!rec) return;
 
   editingRecordId = rec.id;
+  applyRecordToForm(rec, true);
 
-  document.getElementById('workDate').value = rec.date || '';
-  document.getElementById('projectName').value = rec.project || '';
-  document.getElementById('locationName').value = rec.location || '';
-  document.getElementById('startTime').value = rec.startTime || '05:00';
-  document.getElementById('noBreakCheck').checked = Boolean(rec.noBreak);
-  document.getElementById('endTime').value = rec.endTime || computeAutoEndTime(rec.startTime || '05:00', Boolean(rec.noBreak));
-  document.getElementById('otStartTime').value = rec.otStartTime || document.getElementById('endTime').value;
-  document.getElementById('otEndTime').value = rec.otEndTime || '19:00';
-  document.getElementById('obstacleText').value = rec.obstacle || '-';
-
-  const recPositions = rec.positions || [];
-  document.querySelectorAll('.position-check').forEach((cb) => {
-    cb.checked = recPositions.includes(cb.value);
-  });
-  savePositionSelection();
-
-  const recSupervisors = rec.supervisors || [];
-  document.querySelectorAll('.supervisor-check').forEach((cb) => {
-    cb.checked = recSupervisors.includes(cb.value);
-  });
-  saveSupervisorSelection();
-
-  tasks = Array.isArray(rec.tasks) && rec.tasks.length > 0 ? [...rec.tasks] : [""];
-  localStorage.setItem('lastTasks', JSON.stringify(tasks));
-  renderTasks();
-
-  const recStaff = rec.selectedStaff || [];
-  document.querySelectorAll('.staff-check').forEach((cb) => {
-    cb.checked = recStaff.includes(cb.value);
-  });
-  saveStaffSelection();
-
-  calculateTime();
   document.getElementById('cancelEditBtn').style.display = 'inline-block';
   document.getElementById('saveRecordBtn').textContent = '💾 บันทึกการแก้ไข';
   window.scrollTo({ top: 0, behavior: 'smooth' });
