@@ -796,8 +796,8 @@ input[type="month"] {
 
   /* ลายเซ็นผู้ขออนุมัติและวันที่ */
   .field-requester-sign {
-    top: 202.5mm;
-    left: 37mm;
+    top: 213mm;
+    left: 35mm;
     width: 55mm;
     text-align: center;
     font-size: 11pt;
