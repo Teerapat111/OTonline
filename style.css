@@ -520,7 +520,7 @@ input[type="month"] {
   /* ความกว้างเต็มพื้นที่ */
   width: 100%;
   /* ความสูงกล่องข้อความ */
-  height: 250px;
+  height: 280px;
   /* ระยะห่างด้านใน */
   padding: 14px;
   /* ขนาดตัวอักษร */
@@ -788,11 +788,11 @@ input[type="month"] {
   }
 
   /* พิกัดแต่ละบรรทัดของรายละเอียดงาน */
-  .task-line-0 { top: 119mm; }
-  .task-line-1 { top: 129mm; left: 20mm; }
-  .task-line-2 { top: 129.5mm; left: 99mm; }
-  .task-line-3 { top: 139.5mm; left: 20mm; }
-  .task-line-4 { top: 139.5mm; left: 99mm; }
+  .task-line-0 { top: 119.3mm; }
+  .task-line-1 { top: 129.7mm; left: 20mm; }
+  .task-line-2 { top: 129.7mm; left: 99mm; }
+  .task-line-3 { top: 139.9mm; left: 20mm; }
+  .task-line-4 { top: 139.9mm; left: 99mm; }
 
   /* ลายเซ็นผู้ขออนุมัติและวันที่ */
   .field-requester-sign {

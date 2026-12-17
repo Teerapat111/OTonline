@@ -18,6 +18,48 @@ const DEFAULT_STAFF_LIST = [
   "นาย ชัยมงคล จับจิตร์"
 ];
 
+// โครงสร้างกลุ่มผู้ปฏิบัติงานตามลำดับกลุ่มที่ 1 -> 2 -> 3 -> 4
+const STAFF_GROUPS_DEFINITION = [
+  {
+    groupNo: 1,
+    members: [
+      "นาย ธีระภัทร ทรัพย์ทับมา",
+      "นาย เกียรติอนันต์ ซอนิมิตรเกิดลาภ",
+      "นาย อนุกาล มิลา",
+      "นาย ชัชชานนท์ บุญอาจ"
+    ]
+  },
+  {
+    groupNo: 2,
+    members: [
+      "นาย วัชรพล แสงทับทิม",
+      "นาย สหัสวรรษ ลิ้มสุวรรณมณี"
+    ]
+  },
+  {
+    groupNo: 3,
+    members: [
+      "นาย เกรียงไกร บุญเรือง",
+      "นาย ชัยมงคล จับจิตร์",
+      "นาย ศิวณัฐ จิตต์ประสาท",
+      "นาย ธีรพงษ์ วงค์อ้าย"
+    ]
+  },
+  {
+    groupNo: 4,
+    members: [
+      "นาย ศิริศักดิ์ จิตต์ประสาท",
+      "นาย อภิเทพ หงษ์ทอง"
+    ]
+  }
+];
+
+// ลำดับกลุ่มผู้ปฏิบัติงาน (เรียงตามกลุ่มที่ 1 -> 2 -> 3 -> 4 และชื่ออื่นๆ ต่อท้าย)
+const STAFF_GROUP_ORDER = [
+  ...STAFF_GROUPS_DEFINITION.flatMap((g) => g.members),
+  "นาย อนุกาล มิลา"
+];
+
 // โหลดรายชื่อพนักงานจาก LocalStorage (รวมชื่อที่เคยเพิ่มใหม่ในเครื่อง)
 let staffList = JSON.parse(localStorage.getItem('otStaffList')) || [...DEFAULT_STAFF_LIST];
 
@@ -44,16 +86,77 @@ const STAFF_SUPERVISOR_MAP = {
   "นาย เกียรติอนันต์ ซอนิมิตรเกิดลาภ": "นายอานันท์ อาริยะธนิตกุล",
   "นาย สหัสวรรษ ลิ้มสุวรรณมณี": "นายอภินันท์ พงศ์มณี",
   "นาย อภิเทพ หงษ์ทอง": "นาย อรรถพล เฉลิมชัย",
-  "นาย เกรียงไกร บุญเรือง": "นายอะดิสรณ์ แสงกระจ่าง",
+  "นาย เกรียงไกร บุญเรือง": "นายอดิสรณ์ แสงกระจ่าง",
   "นาย อนุกาล มิลา": "นายอานันท์ อาริยะธนิตกุล",
-  "นาย ธีรพงษ์ วงค์อ้าย": "นายอะดิสรณ์ แสงกระจ่าง",
+  "นาย ธีรพงษ์ วงค์อ้าย": "นายอดิสรณ์ แสงกระจ่าง",
   "นาย ชัชชานนท์ บุญอาจ": "นายอานันท์ อาริยะธนิตกุล",
   "นาย ศิริศักดิ์ จิตต์ประสาท": "นาย อรรถพล เฉลิมชัย",
-  "นาย ศิวณัฐ จิตต์ประสาท": "นายอะดิสรณ์ แสงกระจ่าง",
-  "นาย ชัยมงคล จับจิตร์": "นายอะดิสรณ์ แสงกระจ่าง"
+  "นาย ศิวณัฐ จิตต์ประสาท": "นายอดิสรณ์ แสงกระจ่าง",
+  "นาย ชัยมงคล จับจิตร์": "นายอดิสรณ์ แสงกระจ่าง"
 };
 
-// ข้อความต่อท้ายรายการงานอัตโนมัติทั้งในสรุปข้อความและใบ OTPAPER.jpg
+// ฟังก์ชันล้างสระอะที่ตกค้างในชื่อหัวหน้างานให้เป็น "นายอดิสรณ์ แสงกระจ่าง"
+function cleanSupervisorName(name) {
+  return String(name || '').replace(/นายอะดิสรณ์\s*แสงกระจ่าง/g, 'นายอดิสรณ์ แสงกระจ่าง');
+}
+
+// ฟังก์ชันเรียงรายชื่อผู้ปฏิบัติงานตามกลุ่มที่กำหนด
+function sortStaffByGroupOrder(staffArray) {
+  const rankMap = new Map();
+  STAFF_GROUP_ORDER.forEach((name, idx) => {
+    rankMap.set(normalizeNameKey(name), idx);
+  });
+
+  return [...(staffArray || [])].sort((a, b) => {
+    const keyA = normalizeNameKey(a);
+    const keyB = normalizeNameKey(b);
+    const rankA = rankMap.has(keyA) ? rankMap.get(keyA) : Number.MAX_SAFE_INTEGER;
+    const rankB = rankMap.has(keyB) ? rankMap.get(keyB) : Number.MAX_SAFE_INTEGER;
+    if (rankA !== rankB) return rankA - rankB;
+    return 0;
+  });
+}
+
+// ฟังก์ชันสร้างข้อความรายชื่อผู้ปฏิบัติงานแยกตามกลุ่ม พร้อมเลขรัน 1, 2, ... ต่อกลุ่ม และ "หัวหน้าโครงการ : @" ปิดท้ายเสมอ
+function buildGroupedStaffSummaryLines(checkedStaffList) {
+  const orderedChecked = sortStaffByGroupOrder(checkedStaffList);
+  const usedKeys = new Set();
+  const blocks = [];
+
+  STAFF_GROUPS_DEFINITION.forEach((grp) => {
+    const grpSet = new Set(grp.members.map(normalizeNameKey));
+    const matched = orderedChecked.filter((name) => {
+      const key = normalizeNameKey(name);
+      if (grpSet.has(key) && !usedKeys.has(key)) {
+        usedKeys.add(key);
+        return true;
+      }
+      return false;
+    });
+
+    if (matched.length > 0) {
+      const lines = matched.map((s, idx) => `${idx + 1}. ${s} `);
+      lines.push(`หัวหน้าสายงาน : @`);
+      blocks.push(lines.join('\n'));
+    }
+  });
+
+  const extraMatched = orderedChecked.filter((name) => !usedKeys.has(normalizeNameKey(name)));
+  if (extraMatched.length > 0) {
+    const lines = extraMatched.map((s, idx) => `${idx + 1}. ${s} `);
+    lines.push(`หัวหน้าสายงาน : @`);
+    blocks.push(lines.join('\n'));
+  }
+
+  if (blocks.length === 0) {
+    return 'หัวหน้าโครงการ : @';
+  }
+
+  return `${blocks.join('\n———————————————\n')}\n———————————————\nหัวหน้าโครงการ : @`;
+}
+
+// ข้อความต่อท้ายรายการงานอัตโนมัติ
+const TRAILING_TASK_TEXT_SUMMARY = "เดินทางกลับOffice";
 const TRAILING_TASK_TEXT = "เดินทางกลับ Office";
 
 // โหลดรายการงานล่าสุดจาก LocalStorage
@@ -75,47 +178,38 @@ let draggedIndex = null;
 // 2. ฟังก์ชันเริ่มต้นทำงานและจำค่าล่าสุดในเครื่อง
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-  // เตรียมค่าวันที่ปัจจุบันรูปแบบ YYYY-MM-DD
   const today = new Date();
   const todayStr = today.toISOString().split('T')[0];
 
-  // กู้คืนสถานะติ๊กใช้วันที่ปัจจุบันอัตโนมัติ
   const savedUseToday = localStorage.getItem('useTodayDate') === 'true';
   const useTodayCheck = document.getElementById('useTodayDateCheck');
   useTodayCheck.checked = savedUseToday;
 
-  // กู้คืนวันที่ปฏิบัติงานล่าสุด
   const savedWorkDate = localStorage.getItem('lastWorkDate');
   document.getElementById('workDate').value = savedUseToday ? todayStr : (savedWorkDate || todayStr);
 
-  // กู้คืนเดือนที่เลือกดูสถิติล่าสุด
   const savedFilterMonth = localStorage.getItem('lastFilterMonth');
   document.getElementById('filterMonth').value = savedFilterMonth || today.toISOString().slice(0, 7);
 
-  // กู้คืนชื่อโครงการล่าสุด
   const savedProject = localStorage.getItem('lastProjectName');
-  document.getElementById('projectName').value = savedProject !== null ? savedProject : "OS LV";
+  document.getElementById('projectName').value = savedProject !== null ? savedProject : "";
 
-  // กู้คืนสถานที่ปฏิบัติงานล่าสุด
   const savedLocation = localStorage.getItem('lastLocationName');
-  document.getElementById('locationName').value = savedLocation !== null ? savedLocation : "AOT (เช้า)";
+  document.getElementById('locationName').value = savedLocation !== null ? savedLocation : "";
 
-  // กู้คืนปัญหาและอุปสรรคล่าสุด
   const savedObstacle = localStorage.getItem('lastObstacleText');
   document.getElementById('obstacleText').value = savedObstacle !== null ? savedObstacle : "-";
 
-  // กู้คืนข้อความสรุปล่าสุดที่เคยสร้างหรือเปิดดู
   const savedOutputText = localStorage.getItem('lastOutputResult');
   if (savedOutputText !== null) {
     document.getElementById('outputResult').value = savedOutputText;
   }
 
-  // กู้คืนสถานะไม่พักเบรกและเวลาต่างๆ ล่าสุด
   const noBreakCheck = document.getElementById('noBreakCheck');
   noBreakCheck.checked = localStorage.getItem('lastNoBreak') === 'true';
 
   const startTimeInput = document.getElementById('startTime');
-  startTimeInput.value = localStorage.getItem('lastStartTime') || "05:00";
+  startTimeInput.value = localStorage.getItem('lastStartTime') || "07:00";
 
   const endTimeInput = document.getElementById('endTime');
   const savedEndTime = localStorage.getItem('lastEndTime');
@@ -127,9 +221,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const otEndInput = document.getElementById('otEndTime');
   const savedOtEnd = localStorage.getItem('lastOtEndTime');
-  otEndInput.value = savedOtEnd || "19:00";
+  otEndInput.value = savedOtEnd || "16:30";
 
-  // กู้คืนตัวเลือกตำแหน่ง/หัวหน้างาน และเรนเดอร์ส่วนต่างๆ บนหน้าเว็บ
+  const travelOtStartInput = document.getElementById('travelOtStartTime');
+  const savedTravelOtStart = localStorage.getItem('lastTravelOtStartTime');
+  travelOtStartInput.value = savedTravelOtStart || otEndInput.value;
+
+  const travelOtEndInput = document.getElementById('travelOtEndTime');
+  const savedTravelOtEnd = localStorage.getItem('lastTravelOtEndTime');
+  travelOtEndInput.value = savedTravelOtEnd || "17:30";
+
   restoreSavedOptions();
   renderTasks();
   renderStaffCheckboxes();
@@ -138,12 +239,10 @@ document.addEventListener('DOMContentLoaded', () => {
   updateMonthlySummary();
   initYearlyChart();
 
-  // บันทึกวันที่ปฏิบัติงานเมื่อเปลี่ยนค่า
   document.getElementById('workDate').addEventListener('change', (e) => {
     localStorage.setItem('lastWorkDate', e.target.value);
   });
 
-  // บันทึกและอัปเดตวันที่ปัจจุบันเมื่อติ๊กใช้วันนี้
   useTodayCheck.addEventListener('change', (e) => {
     localStorage.setItem('useTodayDate', e.target.checked);
     if (e.target.checked) {
@@ -153,69 +252,67 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // บันทึกชื่อโครงการอัตโนมัติขณะพิมพ์
   document.getElementById('projectName').addEventListener('input', (e) => {
     localStorage.setItem('lastProjectName', e.target.value);
   });
 
-  // บันทึกสถานที่ปฏิบัติงานอัตโนมัติขณะพิมพ์
   document.getElementById('locationName').addEventListener('input', (e) => {
     localStorage.setItem('lastLocationName', e.target.value);
   });
 
-  // บันทึกปัญหาและอุปสรรคอัตโนมัติขณะพิมพ์
   document.getElementById('obstacleText').addEventListener('input', (e) => {
     localStorage.setItem('lastObstacleText', e.target.value);
   });
 
-  // บันทึกข้อความสรุปอัตโนมัติเมื่อมีการแก้ไข
   document.getElementById('outputResult').addEventListener('input', (e) => {
     localStorage.setItem('lastOutputResult', e.target.value);
   });
 
-  // บันทึกตำแหน่งที่ติ๊กเลือก
   document.querySelectorAll('.position-check').forEach((cb) => {
     cb.addEventListener('change', savePositionSelection);
   });
 
-  // บันทึกหัวหน้างานที่ติ๊กเลือก
   document.querySelectorAll('.supervisor-check').forEach((cb) => {
     cb.addEventListener('change', saveSupervisorSelection);
   });
 
-  // เมื่อเปลี่ยนเวลาเริ่มงาน ให้คำนวณเวลาเลิกงานอัตโนมัติและบันทึกลงเครื่อง
   startTimeInput.addEventListener('change', (e) => {
     localStorage.setItem('lastStartTime', e.target.value);
     applyAutoEndTimeFromStart();
     calculateTime();
   });
 
-  // บันทึกเวลาเลิกงานเมื่อเปลี่ยนค่า
   endTimeInput.addEventListener('change', (e) => {
     localStorage.setItem('lastEndTime', e.target.value);
     calculateTime();
   });
 
-  // บันทึกเวลาเริ่ม OT เมื่อเปลี่ยนค่า
   otStartInput.addEventListener('change', (e) => {
     localStorage.setItem('lastOtStartTime', e.target.value);
     calculateTime();
   });
 
-  // บันทึกเวลาสิ้นสุด OT เมื่อเปลี่ยนค่า
   otEndInput.addEventListener('change', (e) => {
     localStorage.setItem('lastOtEndTime', e.target.value);
     calculateTime();
   });
 
-  // เมื่อติ๊กไม่พักเบรก ให้คำนวณเวลาเลิกงานใหม่และบันทึกลงเครื่อง
+  travelOtStartInput.addEventListener('change', (e) => {
+    localStorage.setItem('lastTravelOtStartTime', e.target.value);
+    calculateTime();
+  });
+
+  travelOtEndInput.addEventListener('change', (e) => {
+    localStorage.setItem('lastTravelOtEndTime', e.target.value);
+    calculateTime();
+  });
+
   noBreakCheck.addEventListener('change', (e) => {
     localStorage.setItem('lastNoBreak', e.target.checked);
     applyAutoEndTimeFromStart();
     calculateTime();
   });
 
-  // ผูกปุ่มเลือกเวลาด่วนและบันทึกลงเครื่อง
   document.querySelectorAll('.quick-time-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const parentGroup = btn.closest('.quick-time-group');
@@ -233,13 +330,19 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('lastOtStartTime', chosenTime);
       } else if (targetId === 'otEndTime') {
         localStorage.setItem('lastOtEndTime', chosenTime);
+        const travelStartEl = document.getElementById('travelOtStartTime');
+        travelStartEl.value = chosenTime;
+        localStorage.setItem('lastTravelOtStartTime', chosenTime);
+      } else if (targetId === 'travelOtStartTime') {
+        localStorage.setItem('lastTravelOtStartTime', chosenTime);
+      } else if (targetId === 'travelOtEndTime') {
+        localStorage.setItem('lastTravelOtEndTime', chosenTime);
       }
 
       calculateTime();
     });
   });
 
-  // ผูกปุ่มทำงานหลักต่างๆ
   document.getElementById('addTaskBtn').addEventListener('click', addNewTaskField);
   document.getElementById('refreshTaskBtn').addEventListener('click', refreshTasksData);
   document.getElementById('refreshStaffBtn').addEventListener('click', refreshStaffData);
@@ -261,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // 2.1 คำนวณเวลาเลิกงานอัตโนมัติ (+9 ชม. หรือ +8 ชม. เมื่อไม่พัก)
 // ==========================================
 function computeAutoEndTime(startStr, noBreak) {
-  if (!startStr) return "14:00";
+  if (!startStr) return "16:00";
   const [sH, sM] = startStr.split(':').map(Number);
   const workHours = noBreak ? 8 : 9;
   const totalMins = (sH * 60 + sM + workHours * 60) % (24 * 60);
@@ -293,7 +396,7 @@ function savePositionSelection() {
 }
 
 function saveSupervisorSelection() {
-  const selected = Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cb.value);
+  const selected = Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cleanSupervisorName(cb.value));
   localStorage.setItem('lastSupervisors', JSON.stringify(selected));
 }
 
@@ -303,14 +406,16 @@ function restoreSavedOptions() {
     cb.checked = savedPositions.includes(cb.value);
   });
 
-  const savedSupervisors = JSON.parse(localStorage.getItem('lastSupervisors')) || [];
+  const savedSupervisors = (JSON.parse(localStorage.getItem('lastSupervisors')) || []).map(cleanSupervisorName);
   document.querySelectorAll('.supervisor-check').forEach((cb) => {
-    cb.checked = savedSupervisors.includes(cb.value);
+    const cleanVal = cleanSupervisorName(cb.value);
+    cb.value = cleanVal;
+    cb.checked = savedSupervisors.includes(cleanVal);
   });
 }
 
 // ==========================================
-// 3. คำนวณเวลาและชั่วโมงโอที
+// 3. คำนวณเวลาและชั่วโมงโอที (รวม OT เดินทาง)
 // ==========================================
 function calcDiffMinutes(startStr, endStr) {
   if (!startStr || !endStr) return 0;
@@ -326,8 +431,18 @@ function formatMinutesToText(totalMins) {
   const safeMins = Math.max(0, totalMins);
   const h = Math.floor(safeMins / 60);
   const m = safeMins % 60;
-  if (m > 0) return `${h} ชั่วโมง ${m} นาที`;
-  return `${h} ชั่วโมง`;
+  if (h > 0 && m > 0) return `${h} ชั่วโมง ${m} นาที`;
+  if (h > 0) return `${h} ชั่วโมง`;
+  return `${m} นาที`;
+}
+
+function formatTravelMinutesToText(totalMins) {
+  const safeMins = Math.max(0, totalMins);
+  const h = Math.floor(safeMins / 60);
+  const m = safeMins % 60;
+  if (h > 0 && m > 0) return `${h} ชม. ${m} นาที`;
+  if (h > 0) return `${h} ชม.`;
+  return `${m} นาที`;
 }
 
 function calculateTime() {
@@ -335,6 +450,8 @@ function calculateTime() {
   const endVal = document.getElementById('endTime').value;
   const otStartVal = document.getElementById('otStartTime').value;
   const otEndVal = document.getElementById('otEndTime').value;
+  const travelStartVal = document.getElementById('travelOtStartTime').value;
+  const travelEndVal = document.getElementById('travelOtEndTime').value;
   const noBreak = document.getElementById('noBreakCheck').checked;
 
   if (!startVal || !endVal) return;
@@ -348,15 +465,6 @@ function calculateTime() {
   const regularEndH = Math.floor((regularEndTotalMins % (24 * 60)) / 60);
   const regularEndM = regularEndTotalMins % 60;
   const regularEndTimeStr = `${String(regularEndH).padStart(2, '0')}:${String(regularEndM).padStart(2, '0')}`;
-
-  const rawOtSpanMins = calcDiffMinutes(otStartVal, otEndVal);
-  let otEndFromStartMins = 0;
-  if (otEndVal) {
-    const [oeH, oeM] = otEndVal.split(':').map(Number);
-    let oeTotal = oeH * 60 + oeM;
-    if (oeTotal < startTotalMins) oeTotal += 24 * 60;
-    otEndFromStartMins = oeTotal - startTotalMins;
-  }
 
   let effectiveOtStartStr = otStartVal;
   let otMins = 0;
@@ -377,23 +485,35 @@ function calculateTime() {
     effectiveOtStartStr = `${String(aH).padStart(2, '0')}:${String(aM).padStart(2, '0')}`;
   }
 
+  const travelOtMins = (travelStartVal && travelEndVal) ? calcDiffMinutes(travelStartVal, travelEndVal) : 0;
+  const totalCombinedMins = otMins + travelOtMins;
+
   const otTextDisplay = formatMinutesToText(otMins);
+  const travelShortTextDisplay = formatTravelMinutesToText(travelOtMins);
+  const totalCombinedTextDisplay = formatMinutesToText(totalCombinedMins);
   const regularNoteText = noBreak
     ? 'ทำงาน 8 ชม. (ไม่พักเบรก)'
     : 'ทำงาน 9 ชม. (รวมพัก 1 ชม.)';
 
   const summaryBox = document.getElementById('timeSummaryBox');
   summaryBox.innerHTML = `
-    <strong>🕑 เวลาเริ่มงาน - ครบเกณฑ์ปกติ :</strong> ${startVal} - ${regularEndTimeStr} น. (${regularNoteText})<br>
-    <strong>🕔 เวลาเลิกงาน :</strong> ${endVal} น.<br>
-    <strong>⏱️ เวลาเริ่ม - สิ้นสุด OT :</strong> ${effectiveOtStartStr || '-'} - ${otEndVal || '-'} น.<br>
-    <strong>📌 รวมระยะเวลา OT สุทธิ :</strong> ${otTextDisplay} ${rawOtSpanMins > 0 && otEndFromStartMins <= regularLimitMins ? '<em>(ยังไม่เกินเกณฑ์ ' + regularHours + ' ชม.)</em>' : ''}
+    <strong>🕑 เวลาปฏิบัติงานปกติ :</strong> ${startVal}-${endVal} น. (ครบเกณฑ์ ${regularEndTimeStr} น. / ${regularNoteText})<br>
+    <strong>⏱️ เวลาทำงานล่วงเวลา เริ่ม-สิ้นสุด :</strong> ${effectiveOtStartStr || '-'}-${otEndVal || '-'} น.<br>
+    <strong>🚗 เวลาทำงานล่วงเวลา (เดินทาง) เริ่ม-สิ้นสุด :</strong> ${travelStartVal || '-'}-${travelEndVal || '-'} น.<br>
+    <strong>📌 รวมระยะเวลาทำงานล่วงเวลา :</strong> ${otTextDisplay} | <strong>เดินทาง :</strong> ${travelShortTextDisplay}<br>
+    <strong>📌 รวมทั้งหมด :</strong> ${totalCombinedTextDisplay}
   `;
 
   summaryBox.dataset.otMins = otMins;
+  summaryBox.dataset.travelOtMins = travelOtMins;
+  summaryBox.dataset.totalCombinedMins = totalCombinedMins;
   summaryBox.dataset.otText = otTextDisplay;
+  summaryBox.dataset.travelShortText = travelShortTextDisplay;
+  summaryBox.dataset.totalCombinedText = totalCombinedTextDisplay;
   summaryBox.dataset.otStartStr = effectiveOtStartStr;
   summaryBox.dataset.otEndStr = otEndVal;
+  summaryBox.dataset.travelStartStr = travelStartVal;
+  summaryBox.dataset.travelEndStr = travelEndVal;
   summaryBox.dataset.regularHours = regularHours;
   summaryBox.dataset.regularEndTime = regularEndTimeStr;
   summaryBox.dataset.noBreak = noBreak ? '1' : '0';
@@ -409,12 +529,14 @@ function resetFormInputs() {
     document.getElementById('workDate').value = todayStr;
     document.getElementById('useTodayDateCheck').checked = false;
 
-    document.getElementById('startTime').value = "05:00";
+    document.getElementById('startTime').value = "07:00";
     document.getElementById('noBreakCheck').checked = false;
-    const defaultEndTime = computeAutoEndTime("05:00", false);
+    const defaultEndTime = computeAutoEndTime("07:00", false);
     document.getElementById('endTime').value = defaultEndTime;
     document.getElementById('otStartTime').value = defaultEndTime;
-    document.getElementById('otEndTime').value = "19:00";
+    document.getElementById('otEndTime').value = "16:30";
+    document.getElementById('travelOtStartTime').value = "16:30";
+    document.getElementById('travelOtEndTime').value = "17:30";
     document.getElementById('projectName').value = "";
     document.getElementById('locationName').value = "";
     document.getElementById('obstacleText').value = "-";
@@ -429,6 +551,8 @@ function resetFormInputs() {
     localStorage.removeItem('lastEndTime');
     localStorage.removeItem('lastOtStartTime');
     localStorage.removeItem('lastOtEndTime');
+    localStorage.removeItem('lastTravelOtStartTime');
+    localStorage.removeItem('lastTravelOtEndTime');
     localStorage.removeItem('lastNoBreak');
     localStorage.removeItem('lastProjectName');
     localStorage.removeItem('lastLocationName');
@@ -452,16 +576,28 @@ function resetFormInputs() {
 // ==========================================
 // 5. จัดการรายการงาน (พร้อมเลขลำดับ 1., 2., 3.)
 // ==========================================
-function getFinalTaskItems(rawTaskList) {
-  const cleaned = (rawTaskList || [])
+function getRawTaskItems(rawTaskList) {
+  return (rawTaskList || [])
     .map((t) => String(t || '').trim())
     .filter((t) => t !== '');
+}
 
-  const withoutTrailing = cleaned.filter((t) => t !== TRAILING_TASK_TEXT);
+function getSummaryTaskItems(rawTaskList) {
+  const cleaned = getRawTaskItems(rawTaskList);
+  const withoutTrailing = cleaned.filter(
+    (t) => t.replace(/\s+/g, '') !== 'เดินทางกลับOffice'
+  );
+  return [...withoutTrailing, TRAILING_TASK_TEXT_SUMMARY];
+}
+
+function getFinalTaskItems(rawTaskList) {
+  const cleaned = getRawTaskItems(rawTaskList);
+  const withoutTrailing = cleaned.filter(
+    (t) => t.replace(/\s+/g, '') !== 'เดินทางกลับOffice'
+  );
   return [...withoutTrailing, TRAILING_TASK_TEXT];
 }
 
-// แสดงช่องกรอกรายละเอียดงานพร้อมตัวเลขลำดับด้านหน้า (1., 2., 3.)
 function renderTasks() {
   const container = document.getElementById('taskList');
   container.innerHTML = '';
@@ -595,7 +731,7 @@ function escapeHtml(str) {
 }
 
 // ==========================================
-// 8. สร้างข้อความสรุปขออนุมัติ OT (ไม่มีบรรทัด ตำแหน่ง และ หัวหน้างาน)
+// 8. สร้างข้อความสรุปขออนุมัติ OT
 // ==========================================
 function generateOutputText() {
   const rawDate = document.getElementById('workDate').value;
@@ -606,37 +742,37 @@ function generateOutputText() {
   const obstacle = document.getElementById('obstacleText').value;
 
   const summaryBox = document.getElementById('timeSummaryBox');
-  const otText = summaryBox.dataset.otText || '0 ชั่วโมง';
+  const otText = summaryBox.dataset.otText || '0 นาที';
+  const travelShortText = summaryBox.dataset.travelShortText || '0 นาที';
+  const totalCombinedText = summaryBox.dataset.totalCombinedText || '0 นาที';
   const otStartStr = summaryBox.dataset.otStartStr || '';
   const otEndStr = summaryBox.dataset.otEndStr || '';
-  const regularHours = summaryBox.dataset.regularHours || '9';
-  const noBreak = summaryBox.dataset.noBreak === '1';
+  const travelStartStr = summaryBox.dataset.travelStartStr || '';
+  const travelEndStr = summaryBox.dataset.travelEndStr || '';
 
-  const selectedStaff = Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value);
+  const checkedStaff = Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value);
+  const summaryTaskList = getSummaryTaskItems(tasks);
+  const taskTextLines = summaryTaskList.map((t, i) => `${i + 1}. ${t}`);
+  const staffCountText = checkedStaff.length > 0 ? ` ${checkedStaff.length}` : ' ';
+  const groupedStaffSection = buildGroupedStaffSummaryLines(checkedStaff);
 
-  const finalTaskList = getFinalTaskItems(tasks);
-  const taskTextLines = finalTaskList.map((t, i) => `${i + 1}. ${t}`);
-  const staffTextLines = selectedStaff.map((s, i) => `${i + 1}. ${s}`);
-
-  let result = `ขออนุมัติโอที
+  const result = `ขออนุมัติโอที
 ****${formatThaiDate(rawDate)}****
 โครงการ : ${project}
-สถานที่ : ${location}`;
-
-  result += `\n🕑เวลาปฏิบัติงาน : ${startVal}-${endVal} น.`;
-  result += `\n📌เกณฑ์ชั่วโมงทำงานปกติ : ${regularHours} ชม.${noBreak ? ' (ไม่พักเบรก)' : ' (รวมพัก 1 ชม.)'}`;
-  result += `\n⏱️เวลาเริ่ม-สิ้นสุด OT : ${otStartStr || '-'}-${otEndStr || '-'} น.`;
-  result += `\n📌รวมระยะเวลา OT : ${otText}`;
-
-  result += `\n——————————————
+สถานที่ : ${location}
+🕑เวลาปฏิบัติงานปกติ : ${startVal}-${endVal} น.
+⏱️เวลาทำงานล่วงเวลา เริ่ม-สิ้นสุด  : ${otStartStr || '-'}-${otEndStr || '-'} น.
+⏱️เวลาทำงานล่วงเวลา (เดินทาง) เริ่ม-สิ้นสุด : ${travelStartStr || '-'}-${travelEndStr || '-'} น.
+📌 รวมระยะเวลาทำงานล่วงเวลา : ${otText} | เดินทาง : ${travelShortText}
+📌 รวมทั้งหมด : ${totalCombinedText}
+——————————————
 📝 รายละเอียดงาน :
 ${taskTextLines.join('\n')}
 
 ‼️ปัญหาและอุปสรรค : ${obstacle}
 ———————————————
-👷‍♂️ชื่อผู้ปฏิบัติงาน จำนวน ${selectedStaff.length} คน
-${staffTextLines.join('\n')}
-@`;
+👷‍♂️ชื่อผู้ปฏิบัติงาน จำนวน${staffCountText}คน
+${groupedStaffSection}`;
 
   document.getElementById('outputResult').value = result;
   localStorage.setItem('lastOutputResult', result);
@@ -662,7 +798,7 @@ function copyToClipboard() {
 function saveOTRecord() {
   const rawDate = document.getElementById('workDate').value;
   const summaryBox = document.getElementById('timeSummaryBox');
-  const otMins = Number(summaryBox.dataset.otMins || 0);
+  const totalCombinedMins = Number(summaryBox.dataset.totalCombinedMins || 0);
   const fullText = generateOutputText();
 
   if (!rawDate) {
@@ -670,9 +806,10 @@ function saveOTRecord() {
     return;
   }
 
-  const selectedStaff = Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value);
+  const checkedStaff = Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value);
+  const selectedStaff = sortStaffByGroupOrder(checkedStaff);
   const positions = Array.from(document.querySelectorAll('.position-check:checked')).map((cb) => cb.value);
-  const supervisors = Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cb.value);
+  const supervisors = Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cleanSupervisorName(cb.value));
 
   if (editingRecordId !== null) {
     const rec = otHistory.find((r) => String(r.id) === String(editingRecordId));
@@ -684,13 +821,15 @@ function saveOTRecord() {
       rec.endTime = document.getElementById('endTime').value;
       rec.otStartTime = document.getElementById('otStartTime').value;
       rec.otEndTime = document.getElementById('otEndTime').value;
+      rec.travelOtStartTime = document.getElementById('travelOtStartTime').value;
+      rec.travelOtEndTime = document.getElementById('travelOtEndTime').value;
       rec.noBreak = document.getElementById('noBreakCheck').checked;
       rec.positions = positions;
       rec.supervisors = supervisors;
       rec.tasks = [...tasks];
       rec.obstacle = document.getElementById('obstacleText').value;
       rec.selectedStaff = selectedStaff;
-      rec.otMins = otMins;
+      rec.otMins = totalCombinedMins;
       rec.fullText = fullText;
     }
     alert('💾 บันทึกการแก้ไขเรียบร้อยแล้ว!');
@@ -705,13 +844,15 @@ function saveOTRecord() {
       endTime: document.getElementById('endTime').value,
       otStartTime: document.getElementById('otStartTime').value,
       otEndTime: document.getElementById('otEndTime').value,
+      travelOtStartTime: document.getElementById('travelOtStartTime').value,
+      travelOtEndTime: document.getElementById('travelOtEndTime').value,
       noBreak: document.getElementById('noBreakCheck').checked,
       positions: positions,
       supervisors: supervisors,
       tasks: [...tasks],
       obstacle: document.getElementById('obstacleText').value,
       selectedStaff: selectedStaff,
-      otMins: otMins,
+      otMins: totalCombinedMins,
       fullText: fullText
     };
 
@@ -837,7 +978,7 @@ function applyRecordToForm(rec, persistStorage = true) {
   document.getElementById('locationName').value = locationVal;
   if (persistStorage) localStorage.setItem('lastLocationName', locationVal);
 
-  const startVal = rec.startTime || '05:00';
+  const startVal = rec.startTime || '07:00';
   document.getElementById('startTime').value = startVal;
   if (persistStorage) localStorage.setItem('lastStartTime', startVal);
 
@@ -853,9 +994,17 @@ function applyRecordToForm(rec, persistStorage = true) {
   document.getElementById('otStartTime').value = otStartVal;
   if (persistStorage) localStorage.setItem('lastOtStartTime', otStartVal);
 
-  const otEndVal = rec.otEndTime || '19:00';
+  const otEndVal = rec.otEndTime || '16:30';
   document.getElementById('otEndTime').value = otEndVal;
   if (persistStorage) localStorage.setItem('lastOtEndTime', otEndVal);
+
+  const travelStartVal = rec.travelOtStartTime || otEndVal;
+  document.getElementById('travelOtStartTime').value = travelStartVal;
+  if (persistStorage) localStorage.setItem('lastTravelOtStartTime', travelStartVal);
+
+  const travelEndVal = rec.travelOtEndTime || '17:30';
+  document.getElementById('travelOtEndTime').value = travelEndVal;
+  if (persistStorage) localStorage.setItem('lastTravelOtEndTime', travelEndVal);
 
   const obstacleVal = rec.obstacle || '-';
   document.getElementById('obstacleText').value = obstacleVal;
@@ -867,9 +1016,9 @@ function applyRecordToForm(rec, persistStorage = true) {
   });
   if (persistStorage) savePositionSelection();
 
-  const recSupervisors = rec.supervisors || [];
+  const recSupervisors = (rec.supervisors || []).map(cleanSupervisorName);
   document.querySelectorAll('.supervisor-check').forEach((cb) => {
-    cb.checked = recSupervisors.includes(cb.value);
+    cb.checked = recSupervisors.includes(cleanSupervisorName(cb.value));
   });
   if (persistStorage) saveSupervisorSelection();
 
@@ -877,7 +1026,7 @@ function applyRecordToForm(rec, persistStorage = true) {
   if (persistStorage) localStorage.setItem('lastTasks', JSON.stringify(tasks));
   renderTasks();
 
-  const recStaff = rec.selectedStaff || [];
+  const recStaff = sortStaffByGroupOrder(rec.selectedStaff || []);
   document.querySelectorAll('.staff-check').forEach((cb) => {
     cb.checked = recStaff.includes(cb.value);
   });
@@ -931,16 +1080,15 @@ function deleteHistory(id) {
 // 13. พิมพ์ใบขออนุมัติ OT
 // ==========================================
 function buildOtPaperPagesHtml(data) {
-  const staffListForPrint = Array.isArray(data.selectedStaff) && data.selectedStaff.length > 0
-    ? data.selectedStaff
-    : [''];
+  const sortedStaff = sortStaffByGroupOrder(data.selectedStaff || []);
+  const staffListForPrint = sortedStaff.length > 0 ? sortedStaff : [''];
 
   const fallbackPosition = (data.positions && data.positions.length > 0)
     ? data.positions.join(', ')
     : '';
 
   const fallbackSupervisor = (data.supervisors && data.supervisors.length > 0)
-    ? data.supervisors.join(', ')
+    ? data.supervisors.map(cleanSupervisorName).join(', ')
     : '';
 
   const finalTaskLines = getFinalTaskItems(data.tasks || []);
@@ -950,19 +1098,21 @@ function buildOtPaperPagesHtml(data) {
   return staffListForPrint.map((staffName) => {
     const cleanKey = normalizeNameKey(staffName);
 
-    // เมื่อติ๊กผู้ปฏิบัติงานตั้งแต่ 2 คนขึ้นไป ให้อิงตำแหน่งและหัวหน้างานตามตารางรายบุคคล
     const positionText = staffListForPrint.length >= 2
       ? (STAFF_POSITION_MAP[cleanKey] || fallbackPosition)
       : (fallbackPosition || STAFF_POSITION_MAP[cleanKey] || '');
 
-    const supervisorText = staffListForPrint.length >= 2
-      ? (STAFF_SUPERVISOR_MAP[cleanKey] || fallbackSupervisor)
-      : (fallbackSupervisor || STAFF_SUPERVISOR_MAP[cleanKey] || '');
+    const supervisorText = cleanSupervisorName(
+      staffListForPrint.length >= 2
+        ? (STAFF_SUPERVISOR_MAP[cleanKey] || fallbackSupervisor)
+        : (fallbackSupervisor || STAFF_SUPERVISOR_MAP[cleanKey] || '')
+    );
 
-    // ใส่เลขลำดับ 1., 2., ... นำหน้ารายละเอียดงานบนใบ OTPAPER.jpg
     const taskHtml = finalTaskLines.slice(0, 5).map((line, idx) => `
       <div class="ot-field field-task-line task-line-${idx}">${idx + 1}. ${escapeHtml(line)}</div>
     `).join('');
+
+    const finalEndTimeText = data.travelEndStr || data.otEndStr || '';
 
     return `
       <div class="ot-paper-page">
@@ -975,7 +1125,7 @@ function buildOtPaperPagesHtml(data) {
         <div class="ot-field field-start-time">${escapeHtml(data.startTime || '')}</div>
         <div class="ot-field field-end-time">${escapeHtml(data.endTime || '')}</div>
         <div class="ot-field field-ot-start">${escapeHtml(data.otStartStr || '')}</div>
-        <div class="ot-field field-ot-end">${escapeHtml(data.otEndStr || '')}</div>
+        <div class="ot-field field-ot-end">${escapeHtml(finalEndTimeText)}</div>
         <div class="ot-field field-total-duration">${escapeHtml(data.otText || '')}</div>
         ${taskHtml}
         <div class="ot-field field-requester-sign">${escapeHtml(staffName)}</div>
@@ -1011,11 +1161,12 @@ function printOtPaperFromCurrentForm() {
     endTime: document.getElementById('endTime').value,
     otStartStr: summaryBox.dataset.otStartStr || document.getElementById('otStartTime').value,
     otEndStr: summaryBox.dataset.otEndStr || document.getElementById('otEndTime').value,
-    otText: summaryBox.dataset.otText || '0 ชั่วโมง',
+    travelEndStr: document.getElementById('travelOtEndTime').value,
+    otText: summaryBox.dataset.totalCombinedText || '0 นาที',
     positions: Array.from(document.querySelectorAll('.position-check:checked')).map((cb) => cb.value),
-    supervisors: Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cb.value),
+    supervisors: Array.from(document.querySelectorAll('.supervisor-check:checked')).map((cb) => cleanSupervisorName(cb.value)),
     tasks: [...tasks],
-    selectedStaff: Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value)
+    selectedStaff: sortStaffByGroupOrder(Array.from(document.querySelectorAll('.staff-check:checked')).map((cb) => cb.value))
   };
 
   const html = buildOtPaperPagesHtml(formData);
@@ -1029,7 +1180,7 @@ function printOtPaperFromRecord(id) {
   const noBreak = Boolean(rec.noBreak);
   const regularLimitMins = (noBreak ? 8 : 9) * 60;
   let effectiveOtStartStr = rec.otStartTime || '';
-  let otMins = Number(rec.otMins || 0);
+  let otMins = 0;
 
   if (rec.startTime && rec.otStartTime && rec.otEndTime) {
     const [sH, sM] = rec.startTime.split(':').map(Number);
@@ -1049,6 +1200,11 @@ function printOtPaperFromRecord(id) {
     effectiveOtStartStr = `${String(aH).padStart(2, '0')}:${String(aM).padStart(2, '0')}`;
   }
 
+  const travelOtMins = (rec.travelOtStartTime && rec.travelOtEndTime)
+    ? calcDiffMinutes(rec.travelOtStartTime, rec.travelOtEndTime)
+    : 0;
+  const totalCombinedMins = otMins + travelOtMins;
+
   const recordData = {
     date: rec.date,
     project: rec.project,
@@ -1057,11 +1213,12 @@ function printOtPaperFromRecord(id) {
     endTime: rec.endTime,
     otStartStr: effectiveOtStartStr,
     otEndStr: rec.otEndTime,
-    otText: formatMinutesToText(otMins),
+    travelEndStr: rec.travelOtEndTime || rec.otEndTime || '',
+    otText: formatMinutesToText(totalCombinedMins),
     positions: rec.positions || [],
-    supervisors: rec.supervisors || [],
+    supervisors: (rec.supervisors || []).map(cleanSupervisorName),
     tasks: rec.tasks || [],
-    selectedStaff: rec.selectedStaff || []
+    selectedStaff: sortStaffByGroupOrder(rec.selectedStaff || [])
   };
 
   const html = buildOtPaperPagesHtml(recordData);

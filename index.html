@@ -56,13 +56,13 @@
         <div class="form-group">
           <label>🏗️ ชื่อโครงการ (พิมพ์เอง)</label>
           <!-- ช่องกรอกชื่อโครงการ -->
-          <input type="text" id="projectName" class="mac-input" placeholder="พิมพ์ชื่อโครงการ..." value="OS LV">
+          <input type="text" id="projectName" class="mac-input" placeholder="พิมพ์ชื่อโครงการ..." value="">
         </div>
         <!-- คอลัมน์สถานที่ปฏิบัติงาน -->
         <div class="form-group">
           <label>📍 สถานที่ปฏิบัติงาน</label>
           <!-- ช่องกรอกสถานที่ปฏิบัติงาน -->
-          <input type="text" id="locationName" class="mac-input" value="AOT (เช้า)">
+          <input type="text" id="locationName" class="mac-input" value="">
         </div>
       </div>
 
@@ -107,8 +107,8 @@
           </label>
           <!-- ตัวเลือกหัวหน้างานคนที่ 3 -->
           <label class="option-chip">
-            <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นายอะดิสรณ์ แสงกระจ่าง">
-            <span>นายอะดิสรณ์ แสงกระจ่าง</span>
+            <input type="checkbox" name="supervisorOption" class="supervisor-check" value="นายอดิสรณ์ แสงกระจ่าง">
+            <span>นายอดิสรณ์ แสงกระจ่าง</span>
           </label>
           <!-- ตัวเลือกหัวหน้างานคนที่ 4 -->
           <label class="option-chip">
@@ -121,13 +121,13 @@
       <!-- เส้นคั่นแบ่งหมวดหมู่ -->
       <hr class="divider">
 
-      <!-- ส่วนเวลาเริ่มงาน และเวลาเลิกงาน -->
+      <!-- ส่วนเวลาเริ่มงาน และเวลาเลิกงานปกติ -->
       <div class="form-grid time-grid">
         <!-- คอลัมน์เวลาเริ่มงาน -->
         <div class="form-group">
-          <label>🕑 เวลาเริ่มงาน</label>
+          <label>🕑 เวลาเริ่มงานปกติ</label>
           <!-- ช่องเลือกเวลาเริ่มงาน -->
-          <input type="time" id="startTime" class="mac-input" value="05:00" step="60">
+          <input type="time" id="startTime" class="mac-input" value="07:00" step="60">
           <!-- ปุ่มติ๊กเลือกเวลาเริ่มงานด่วน -->
           <div class="quick-time-group" data-target="startTime">
             <button type="button" class="quick-time-btn" data-time="05:00">05:00</button>
@@ -136,30 +136,31 @@
             <button type="button" class="quick-time-btn" data-time="08:00">08:00</button>
           </div>
         </div>
-        <!-- คอลัมน์เวลาเลิกงาน -->
+        <!-- คอลัมน์เวลาเลิกงานปกติ -->
         <div class="form-group">
-          <label>🕔 เวลาเลิกงาน (ตั้งอัตโนมัติ +9 ชม. หรือ +8 ชม. เมื่อไม่พัก)</label>
+          <label>🕔 เวลาเลิกงานปกติ (ตั้งอัตโนมัติ +9 ชม. หรือ +8 ชม. เมื่อไม่พัก)</label>
           <!-- ช่องเลือกเวลาเลิกงาน -->
-          <input type="time" id="endTime" class="mac-input" value="14:00" step="60">
+          <input type="time" id="endTime" class="mac-input" value="16:00" step="60">
           <!-- ปุ่มติ๊กเลือกเวลาเลิกงานด่วน -->
           <div class="quick-time-group" data-target="endTime">
+            <button type="button" class="quick-time-btn" data-time="16:00">16:00</button>
             <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
             <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
             <button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
-            <button type="button" class="quick-time-btn" data-time="20:00">20:00</button>
           </div>
         </div>
       </div>
 
-      <!-- ส่วนเวลาเริ่มปฏิบัติงานล่วงเวลา และเวลาสิ้นสุดการปฏิบัติงานล่วงเวลา -->
+      <!-- ส่วนเวลาทำงานล่วงเวลา เริ่ม และสิ้นสุด -->
       <div class="form-grid time-grid">
         <!-- คอลัมน์เวลาเริ่ม OT -->
         <div class="form-group">
-          <label>⏱️ เวลาเริ่มปฏิบัติงานล่วงเวลา</label>
+          <label>⏱️ เวลาทำงานล่วงเวลา เริ่ม</label>
           <!-- ช่องเลือกเวลาเริ่ม OT -->
-          <input type="time" id="otStartTime" class="mac-input" value="14:00" step="60">
+          <input type="time" id="otStartTime" class="mac-input" value="16:00" step="60">
           <!-- ปุ่มติ๊กเลือกเวลาเริ่ม OT ด่วน -->
           <div class="quick-time-group" data-target="otStartTime">
+            <button type="button" class="quick-time-btn" data-time="16:00">16:00</button>
             <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
             <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
             <button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
@@ -167,15 +168,51 @@
         </div>
         <!-- คอลัมน์เวลาสิ้นสุด OT -->
         <div class="form-group">
-          <label>🛑 เวลาสิ้นสุดการปฏิบัติงานล่วงเวลา</label>
+          <label>🛑 เวลาทำงานล่วงเวลา สิ้นสุด</label>
           <!-- ช่องเลือกเวลาสิ้นสุด OT -->
-          <input type="time" id="otEndTime" class="mac-input" value="19:00" step="60">
-          <!-- ปุ่มติ๊กเลือกเวลาสิ้นสุด OT ด่วน -->
+          <input type="time" id="otEndTime" class="mac-input" value="16:30" step="60">
+          <!-- ปุ่มติ๊กเลือกเวลาสิ้นสุด OT ด่วน (กดแล้วซิงก์ไป เวลาทำงานล่วงเวลา (เดินทาง) เริ่ม ด้วย) -->
           <div class="quick-time-group" data-target="otEndTime">
+            <button type="button" class="quick-time-btn" data-time="16:00">16:00</button>
+            <button type="button" class="quick-time-btn" data-time="16:30">16:30</button>
+            <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
+            <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
+            <button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
+            <button type="button" class="quick-time-btn" data-time="18:30">18:30</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ส่วนเวลาทำงานล่วงเวลา (เดินทาง) เริ่ม และสิ้นสุด -->
+      <div class="form-grid time-grid">
+        <!-- คอลัมน์เวลาเริ่มเดินทาง OT -->
+        <div class="form-group">
+          <label>🚗 เวลาทำงานล่วงเวลา (เดินทาง) เริ่ม</label>
+          <!-- ช่องเลือกเวลาเริ่มเดินทาง OT -->
+          <input type="time" id="travelOtStartTime" class="mac-input" value="16:30" step="60">
+          <!-- ปุ่มติ๊กเลือกเวลาเริ่มเดินทาง OT ด่วน -->
+          <div class="quick-time-group" data-target="travelOtStartTime">
+            <button type="button" class="quick-time-btn" data-time="16:00">16:00</button>
+            <button type="button" class="quick-time-btn" data-time="16:30">16:30</button>
+            <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
+            <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
+            <button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
+            <button type="button" class="quick-time-btn" data-time="18:30">18:30</button>
+          </div>
+        </div>
+        <!-- คอลัมน์เวลาสิ้นสุดเดินทาง OT -->
+        <div class="form-group">
+          <label>🏁 เวลาทำงานล่วงเวลา (เดินทาง) สิ้นสุด</label>
+          <!-- ช่องเลือกเวลาสิ้นสุดเดินทาง OT -->
+          <input type="time" id="travelOtEndTime" class="mac-input" value="17:30" step="60">
+          <!-- ปุ่มติ๊กเลือกเวลาสิ้นสุดเดินทาง OT ด่วน -->
+          <div class="quick-time-group" data-target="travelOtEndTime">
+            <button type="button" class="quick-time-btn" data-time="16:30">16:30</button>
+            <button type="button" class="quick-time-btn" data-time="17:00">17:00</button>
+            <button type="button" class="quick-time-btn" data-time="17:30">17:30</button>
+            <button type="button" class="quick-time-btn" data-time="18:00">18:00</button>
             <button type="button" class="quick-time-btn" data-time="18:30">18:30</button>
             <button type="button" class="quick-time-btn" data-time="19:00">19:00</button>
-            <button type="button" class="quick-time-btn" data-time="20:00">20:00</button>
-            <button type="button" class="quick-time-btn" data-time="21:00">21:00</button>
           </div>
         </div>
       </div>
